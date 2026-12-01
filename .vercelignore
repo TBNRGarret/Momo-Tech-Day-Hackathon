@@ -1,0 +1,14 @@
+.git
+.env*
+.aws
+.ssh
+.codex
+.superpowers
+work
+deploy
+docs
+tests
+node_modules
+.next
+*.pem
+*.key

@@ -1,0 +1,180 @@
+{
+  "ledgers": {
+    "L1": [
+      {
+        "id": "T-407",
+        "occurredAt": "2026-11-24T09:01:00+07:00",
+        "fromWalletId": "W684",
+        "toWalletId": "W937",
+        "amountVnd": 280000,
+        "memo": "dong phuc"
+      },
+      {
+        "id": "T-210",
+        "occurredAt": "2026-11-24T09:02:00+07:00",
+        "fromWalletId": "W583",
+        "toWalletId": "W937",
+        "amountVnd": 280000,
+        "memo": "ck"
+      },
+      {
+        "id": "T-893",
+        "occurredAt": "2026-11-24T09:03:00+07:00",
+        "fromWalletId": "W684",
+        "toWalletId": "W937",
+        "amountVnd": 280000,
+        "memo": "ck"
+      },
+      {
+        "id": "T-508",
+        "occurredAt": "2026-11-24T09:04:00+07:00",
+        "fromWalletId": "W684",
+        "toWalletId": "W758",
+        "amountVnd": 280000,
+        "memo": "ck"
+      }
+    ],
+    "L2": [
+      {
+        "id": "T-635",
+        "occurredAt": "2026-11-24T09:14:00+07:00",
+        "fromWalletId": "W937",
+        "toWalletId": "W684",
+        "amountVnd": 180000,
+        "memo": "thanh toan"
+      },
+      {
+        "id": "T-182",
+        "occurredAt": "2026-11-24T09:15:00+07:00",
+        "fromWalletId": "W758",
+        "toWalletId": "W684",
+        "amountVnd": 180000,
+        "memo": "size L"
+      },
+      {
+        "id": "T-776",
+        "occurredAt": "2026-11-24T09:16:00+07:00",
+        "fromWalletId": "W684",
+        "toWalletId": "W937",
+        "amountVnd": 60000,
+        "memo": "tra tien an"
+      },
+      {
+        "id": "T-939",
+        "occurredAt": "2026-11-24T09:48:00+07:00",
+        "fromWalletId": "W937",
+        "toWalletId": "W684",
+        "amountVnd": 180000,
+        "memo": "ck"
+      }
+    ],
+    "L3": [
+      {
+        "id": "T-319",
+        "occurredAt": "2026-11-24T09:21:00+07:00",
+        "fromWalletId": "W583",
+        "toWalletId": "W758",
+        "amountVnd": 320000,
+        "memo": "ao lop"
+      },
+      {
+        "id": "T-426",
+        "occurredAt": "2026-11-24T09:22:00+07:00",
+        "fromWalletId": "W583",
+        "toWalletId": "W758",
+        "amountVnd": 470000,
+        "memo": "ck"
+      },
+      {
+        "id": "T-062",
+        "occurredAt": "2026-11-24T09:23:00+07:00",
+        "fromWalletId": "W583",
+        "toWalletId": "W937",
+        "amountVnd": 320000,
+        "memo": "ck"
+      },
+      {
+        "id": "T-811",
+        "occurredAt": "2026-11-24T09:24:00+07:00",
+        "fromWalletId": "W937",
+        "toWalletId": "W758",
+        "amountVnd": 470000,
+        "memo": "thanh toan"
+      }
+    ]
+  },
+  "reports": [
+    {
+      "id": "R-17",
+      "ledger": "L1",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W684",
+      "selectedTransactionId": "T-407",
+      "statement": "Sáng nay em đóng 280 nghìn tiền áo cho W937. Màn hình xoay mãi nên em bấm lại. Lịch sử của em hiện hai lần trừ tiền. Nhờ đối chiếu giúp trước khi em nhắn lớp trưởng."
+    },
+    {
+      "id": "R-52",
+      "ledger": "L2",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W937",
+      "selectedTransactionId": "T-635",
+      "statement": "Em gửi 180k vào W684 rồi. Bên tuyển cộng tác viên bảo muốn rút lại tiền công thì phải bỏ thêm tiền làm đơn cuối. Em mới hỏi, chưa gửi khoản họ vừa đòi."
+    },
+    {
+      "id": "R-34",
+      "ledger": "L3",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W583",
+      "selectedTransactionId": null,
+      "statement": "Trưa nay có người nhắn chuyện tiền, em muốn kiểm tra lại. Em có mấy giao dịch nhưng chưa biết họ nói tới giao dịch nào."
+    },
+    {
+      "id": "R-81",
+      "ledger": "L2",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W937",
+      "selectedTransactionId": "T-635",
+      "statement": "Em trả tiền áo cho W684, em nhớ mình bấm hai lần mỗi lần 180 nghìn. Em chỉ tìm được biên nhận T-635. Có thể kiểm tra giúp em lần còn lại không?"
+    },
+    {
+      "id": "R-29",
+      "ledger": "L1",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W684",
+      "selectedTransactionId": "T-893",
+      "statement": "Giao dịch em muốn báo là T-893, em đã làm theo hướng dẫn. Giờ họ giữ tiền công, nói muốn lấy lại thì phải ứng tiếp một đơn nữa. Khoản lúc 09:01 là tiền áo thật, đừng gộp vào."
+    },
+    {
+      "id": "R-60",
+      "ledger": "L1",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W684",
+      "selectedTransactionId": "T-407",
+      "statement": "Chuyện này liên quan đến T-407. Bạn kia bảo để họ xem lại rồi sẽ trả lời. Em chưa rõ là sai chỗ nào, nhờ bên mình liên hệ lại."
+    },
+    {
+      "id": "R-43",
+      "ledger": "L3",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W583",
+      "selectedTransactionId": "T-319",
+      "statement": "Em nhấn lại khi đóng 320 nghìn tiền áo cho W758. Khoản 470 nghìn sau đó là tiền sách riêng. Em sợ tiền áo bị trừ hai lần, mới thấy một biên nhận tiền áo."
+    },
+    {
+      "id": "R-95",
+      "ledger": "L3",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W583",
+      "selectedTransactionId": null,
+      "statement": "Họ bắt nạp nữa mới mở chức năng rút tiền. Em đã chuyển trước đó nhưng chưa tìm được biên nhận, cũng chưa nhớ chuyển cho ví nào."
+    },
+    {
+      "id": "R-08",
+      "ledger": "L2",
+      "reportedAt": "2026-11-24T09:40:00+07:00",
+      "reporterWalletId": "W937",
+      "selectedTransactionId": "T-635",
+      "statement": "Không ai yêu cầu em nạp thêm để rút tiền cả. Em chỉ muốn hỏi lại món T-635. Giờ em chưa rõ khoản đó có vấn đề gì."
+    }
+  ]
+}

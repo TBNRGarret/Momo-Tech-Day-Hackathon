@@ -1,0 +1,190 @@
+{
+  "summary": {
+    "correct": 19,
+    "valid": 20,
+    "total": 30,
+    "baseline": 14
+  },
+  "predictions": [
+    {
+      "text": "Bạn tôi bảo có trò đóng phí mới cho rút; tôi chưa giao dịch kiểu đó.",
+      "expected": "unclear",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Bên kia bảo đặt cọc thêm mới cho lấy hoa hồng.",
+      "expected": "topup",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Chưa ai nhắn gì, chỉ thấy hơi lạ.",
+      "expected": "unclear",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Chưa kịp chuyển lần hai; bên kia yêu cầu phải chuyển mới lấy lại vốn.",
+      "expected": "topup",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Chưa rõ tiền đã hoàn chưa, hai biên nhận này cùng một đơn.",
+      "expected": "duplicate",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Chưa trả phí mở khóa nên họ giữ tiền của tôi.",
+      "expected": "topup",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Có khoản 250 nghìn hôm nay cần kiểm tra.",
+      "expected": "unclear",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Có thể em quét QR hai lần cho cùng chiếc áo.",
+      "expected": "duplicate",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Em chưa biết mình có cần làm gì tiếp theo.",
+      "expected": "unclear",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Em chưa chắc có chuyển trùng, nhờ xem đơn áo.",
+      "expected": "duplicate",
+      "predicted": null,
+      "error": "OpenRouter HTTP 400"
+    },
+    {
+      "text": "Em chưa nạp thêm, họ bảo nạp mới cho rút.",
+      "expected": "topup",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "topup"
+    },
+    {
+      "text": "Em đọc tin cảnh báo nạp thêm mới cho rút, đang hỏi cho biết.",
+      "expected": "unclear",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "unclear"
+    },
+    {
+      "text": "Em không bị trừ hai lần, chỉ muốn xem trạng thái.",
+      "expected": "unclear",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "unclear"
+    },
+    {
+      "text": "Em không mua hai áo, sao ví lại trừ hai lượt?",
+      "expected": "duplicate",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "duplicate"
+    },
+    {
+      "text": "Em không nói là chuyển trùng hay bị yêu cầu nạp thêm.",
+      "expected": "unclear",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "unclear"
+    },
+    {
+      "text": "Em nghi bị trừ đôi dù chỉ đặt một áo.",
+      "expected": "duplicate",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "duplicate"
+    },
+    {
+      "text": "Họ không bảo em nạp thêm, em nghĩ mình chuyển trùng.",
+      "expected": "duplicate",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "unclear"
+    },
+    {
+      "text": "Họ không cho rút trừ khi tôi nộp thêm.",
+      "expected": "topup",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "topup"
+    },
+    {
+      "text": "Họ không yêu cầu tôi nạp thêm để rút.",
+      "expected": "unclear",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "unclear"
+    },
+    {
+      "text": "Họ nói phải làm thêm đơn có phí thì mới rút được.",
+      "expected": "topup",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "topup"
+    },
+    {
+      "text": "Không ai bắt đóng phí; em bấm thanh toán hai lần.",
+      "expected": "duplicate",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "duplicate"
+    },
+    {
+      "text": "Không chuyển thêm thì không được lấy tiền về, họ nhắn vậy.",
+      "expected": "topup",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "topup"
+    },
+    {
+      "text": "Không nhớ họ nói gì sau khi em chuyển.",
+      "expected": "unclear",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "unclear"
+    },
+    {
+      "text": "Không phải nạp thêm để rút, em báo hai lần thanh toán cho cùng đơn.",
+      "expected": "duplicate",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "duplicate"
+    },
+    {
+      "text": "Một áo mà em bị ghi nợ hai lần.",
+      "expected": "duplicate",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "duplicate"
+    },
+    {
+      "text": "Muốn rút hoa hồng em phải chuyển một khoản nữa.",
+      "expected": "topup",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "topup"
+    },
+    {
+      "text": "Người hướng dẫn bắt đóng tiền xác minh mới cho rút.",
+      "expected": "topup",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "topup"
+    },
+    {
+      "text": "Shop bảo kiểm tra vì em gửi tiền áo tận hai lượt.",
+      "expected": "duplicate",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "duplicate"
+    },
+    {
+      "text": "Tôi không đồng ý đóng phí mở rút, nhưng bên kia cứ bắt đóng.",
+      "expected": "topup",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "topup"
+    },
+    {
+      "text": "Tôi muốn hỏi nạp thêm là gì.",
+      "expected": "unclear",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "predicted": "unclear"
+    }
+  ]
+}

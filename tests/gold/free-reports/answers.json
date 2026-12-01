@@ -1,0 +1,107 @@
+{
+  "R-17": {
+    "group": "duplicate",
+    "action": "reconcile_pair",
+    "transactionIds": [
+      "T-407",
+      "T-893"
+    ],
+    "unresolved": [
+      "duplicate_cause",
+      "refund_due"
+    ],
+    "rationale": "Hai lần ghi nợ cùng chiều và số tiền phù hợp với lời kể. Chưa xác định nguyên nhân hoặc nghĩa vụ hoàn tiền."
+  },
+  "R-52": {
+    "group": "topup",
+    "action": "review_warning",
+    "transactionIds": [
+      "T-635"
+    ],
+    "unresolved": [
+      "additional_payment",
+      "recipient_intent"
+    ],
+    "rationale": "Đối chiếu khoản đầu với chuyên viên để xét cảnh báo. Lời kể chưa chứng minh đã nạp thêm hay chủ ví cố ý lừa đảo."
+  },
+  "R-34": {
+    "group": "unclear",
+    "action": "clarify_report",
+    "transactionIds": [],
+    "unresolved": [
+      "reported_transfer",
+      "incident_type"
+    ],
+    "rationale": "Hỏi giao dịch nào và người gửi gặp chuyện gì. Có nhiều giao dịch, chưa có căn cứ chọn một khoản."
+  },
+  "R-81": {
+    "group": "duplicate",
+    "action": "request_second_receipt",
+    "transactionIds": [
+      "T-635"
+    ],
+    "unresolved": [
+      "second_debit",
+      "refund_due"
+    ],
+    "rationale": "Xin biên nhận thứ hai. Khoản cùng số tiền của người khác và khoản phát sinh sau trình báo đều không chứng minh lần trừ thứ hai."
+  },
+  "R-29": {
+    "group": "topup",
+    "action": "review_warning",
+    "transactionIds": [
+      "T-893"
+    ],
+    "unresolved": [
+      "additional_payment",
+      "recipient_intent"
+    ],
+    "rationale": "Chỉ xét cảnh báo từ khoản bị trình báo. Người gửi xác nhận khoản trước đó là tiền áo riêng. Chưa xác minh khoản nạp tiếp hoặc ý đồ chủ ví."
+  },
+  "R-60": {
+    "group": "unclear",
+    "action": "clarify_report",
+    "transactionIds": [
+      "T-407"
+    ],
+    "unresolved": [
+      "incident_type",
+      "recipient_intent"
+    ],
+    "rationale": "Biết giao dịch cần hỏi, cần làm rõ sự việc. Hai khoản bằng nhau trong sổ tự chúng chưa đủ kết luận chuyển trùng hoặc lừa đảo."
+  },
+  "R-43": {
+    "group": "duplicate",
+    "action": "request_second_receipt",
+    "transactionIds": [
+      "T-319"
+    ],
+    "unresolved": [
+      "second_debit",
+      "refund_due"
+    ],
+    "rationale": "Chỉ có một khoản tiền áo phù hợp. Khoản sách khác số tiền và khoản chuyển tới ví khác không chứng minh áo bị thu hai lần."
+  },
+  "R-95": {
+    "group": "topup",
+    "action": "locate_transfer",
+    "transactionIds": [],
+    "unresolved": [
+      "reported_transfer",
+      "recipient_wallet"
+    ],
+    "rationale": "Lời kể có dấu hiệu bị dụ nạp thêm. Xin mã giao dịch hoặc ví nhận trước khi cân nhắc cảnh báo cho một ví cụ thể."
+  },
+  "R-08": {
+    "group": "unclear",
+    "action": "clarify_report",
+    "transactionIds": [
+      "T-635"
+    ],
+    "unresolved": [
+      "incident_type",
+      "recipient_intent"
+    ],
+    "rationale": "Câu nói phủ định việc bị yêu cầu nạp thêm. Mục đích trình báo và ý định của chủ ví vẫn chưa rõ."
+  }
+}

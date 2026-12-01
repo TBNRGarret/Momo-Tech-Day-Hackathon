@@ -1,0 +1,11 @@
+*
+!package*.json
+!src
+!src/**
+!public
+!public/**
+!tsconfig.json
+!next-env.d.ts
+!next.config.js
+!tailwind.config.ts
+!postcss.config.js

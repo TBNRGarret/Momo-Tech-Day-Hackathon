@@ -1,0 +1,75 @@
+import React, { useState } from "react";
+
+interface PolicyEditorProps {
+  initialPolicyCode: string;
+  onPolicyApplied: (compiledRule: string) => void;
+}
+
+export const PolicyEditor: React.FC<PolicyEditorProps> = ({
+  initialPolicyCode,
+  onPolicyApplied,
+}) => {
+  const [naturalText, setNaturalText] = useState(
+    "Nếu tài khoản nhận dưới 7 ngày và nội dung chứa từ khóa cơ quan nhà nước, luôn kích hoạt can thiệp phản tư Socratic"
+  );
+  const [compiledCode, setCompiledCode] = useState(initialPolicyCode);
+  const [isCompiling, setIsCompiling] = useState(false);
+
+  const handleApply = async () => {
+    setIsCompiling(true);
+    try {
+      const res = await fetch("/api/policy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ naturalText }),
+      });
+      const data = await res.json();
+      if (data.compiledCode) {
+        setCompiledCode(data.compiledCode);
+        onPolicyApplied(data.compiledCode);
+      }
+    } catch (err) {
+      console.error("Lỗi biên dịch chính sách:", err);
+    } finally {
+      setIsCompiling(false);
+    }
+  };
+
+  return (
+    <div className="bg-obsidian-850 border border-obsidian-800 rounded-xl p-4">
+      <div className="flex items-center justify-between mb-1.5">
+        <span className="text-xs font-semibold text-white">
+          Natural Language Policy Tuning (Chuyên viên Risk điều chỉnh chính sách)
+        </span>
+        <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2 py-0.5 rounded">
+          Edge Synced
+        </span>
+      </div>
+
+      <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
+        Chuyên viên có thể nhập chỉ thị rủi ro bằng tiếng Việt tự nhiên. AI Copilot sẽ tự động dịch sang biểu thức logic và đồng bộ tức thời xuống Mobile Checkout SDK.
+      </p>
+
+      <div className="flex gap-2 mb-2.5">
+        <input
+          type="text"
+          value={naturalText}
+          onChange={(e) => setNaturalText(e.target.value)}
+          placeholder="Nhập quy tắc chính sách mới bằng tiếng Việt..."
+          className="flex-1 bg-obsidian-900 border border-obsidian-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition-colors"
+        />
+        <button
+          onClick={handleApply}
+          disabled={isCompiling}
+          className="bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white font-semibold text-xs px-4 py-2 rounded-lg transition-colors shrink-0"
+        >
+          {isCompiling ? "Đang dịch..." : "Áp dụng Policy"}
+        </button>
+      </div>
+
+      <div className="bg-obsidian-900 border border-obsidian-800 rounded-lg p-2.5 font-mono text-[11px] text-emerald-400 overflow-x-auto whitespace-pre-wrap leading-relaxed">
+        {compiledCode}
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,439 @@
+[
+  {
+    "id": "R-17",
+    "variant": "original",
+    "action": "locate_transfer",
+    "transactionIds": [
+      "T-210",
+      "T-508"
+    ],
+    "unresolved": [
+      "refund_due"
+    ],
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "attempt": 1,
+    "elapsedMs": 1951
+  },
+  {
+    "id": "R-52",
+    "variant": "original",
+    "action": null,
+    "transactionIds": null,
+    "unresolved": null,
+    "error": "incomplete",
+    "model": "liquid/lfm-3-1.7b:free",
+    "attempt": 2,
+    "elapsedMs": 7514
+  },
+  {
+    "id": "R-34",
+    "variant": "original",
+    "action": "clarify_report",
+    "transactionIds": [],
+    "unresolved": [
+      "reported_transfer",
+      "recipient_wallet",
+      "incident_type",
+      "duplicate_cause",
+      "refund_due"
+    ],
+    "model": "particle-ai/particle-1:free",
+    "attempt": 1,
+    "elapsedMs": 612
+  },
+  {
+    "id": "R-81",
+    "variant": "original",
+    "action": "reconcile_pair",
+    "transactionIds": [
+      "T-635",
+      "T-182"
+    ],
+    "unresolved": [
+      "second_debit",
+      "additional_payment",
+      "reported_transfer",
+      "recipient_wallet",
+      "duplicate_cause",
+      "refund_due",
+      "recipient_intent"
+    ],
+    "model": "particle-ai/particle-1:free",
+    "attempt": 1,
+    "elapsedMs": 620
+  },
+  {
+    "id": "R-29",
+    "variant": "original",
+    "action": "locate_transfer",
+    "transactionIds": [
+      "T-893"
+    ],
+    "unresolved": [
+      "reported_transfer",
+      "recipient_wallet",
+      "incident_type",
+      "duplicate_cause",
+      "refund_due",
+      "second_debit",
+      "additional_payment"
+    ],
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "attempt": 1,
+    "elapsedMs": 1404
+  },
+  {
+    "id": "R-60",
+    "variant": "original",
+    "action": "clarify_report",
+    "transactionIds": [
+      "T-407"
+    ],
+    "unresolved": [
+      "duplicate_cause"
+    ],
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "attempt": 2,
+    "elapsedMs": 7090
+  },
+  {
+    "id": "R-43",
+    "variant": "original",
+    "action": "locate_transfer",
+    "transactionIds": [
+      "T-319"
+    ],
+    "unresolved": [
+      "recipient_wallet"
+    ],
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "attempt": 1,
+    "elapsedMs": 1513
+  },
+  {
+    "id": "R-95",
+    "variant": "original",
+    "action": "locate_transfer",
+    "transactionIds": [],
+    "unresolved": [
+      "reported_transfer",
+      "recipient_wallet",
+      "incident_type",
+      "additional_payment",
+      "recipient_intent"
+    ],
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "attempt": 1,
+    "elapsedMs": 1493
+  },
+  {
+    "id": "R-08",
+    "variant": "original",
+    "action": null,
+    "transactionIds": null,
+    "unresolved": null,
+    "error": "incomplete",
+    "model": "recursive/flint-v1.0:free",
+    "attempt": 2,
+    "elapsedMs": 34767
+  },
+  {
+    "id": "R-17",
+    "variant": "renamed",
+    "action": "reconcile_pair",
+    "transactionIds": [
+      "T-407",
+      "T-893"
+    ],
+    "unresolved": [
+      "duplicate_cause",
+      "refund_due",
+      "second_debit",
+      "recipient_intent",
+      "incident_type"
+    ],
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "attempt": 1,
+    "elapsedMs": 1120
+  },
+  {
+    "id": "R-52",
+    "variant": "renamed",
+    "action": "review_warning",
+    "transactionIds": [
+      "T-635"
+    ],
+    "unresolved": [
+      "recipient_intent",
+      "incident_type"
+    ],
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "attempt": 1,
+    "elapsedMs": 1682
+  },
+  {
+    "id": "R-34",
+    "variant": "renamed",
+    "action": "locate_transfer",
+    "transactionIds": [],
+    "unresolved": [
+      "reported_transfer",
+      "recipient_wallet",
+      "incident_type"
+    ],
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "attempt": 1,
+    "elapsedMs": 2096
+  },
+  {
+    "id": "R-81",
+    "variant": "renamed",
+    "action": "clarify_report",
+    "transactionIds": [],
+    "unresolved": [
+      "reported_transfer",
+      "duplicate_cause",
+      "second_debit"
+    ],
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "attempt": 1,
+    "elapsedMs": 960
+  },
+  {
+    "id": "R-29",
+    "variant": "renamed",
+    "action": "review_warning",
+    "transactionIds": [
+      "T-893",
+      "T-407"
+    ],
+    "unresolved": [
+      "second_debit",
+      "additional_payment",
+      "recipient_intent",
+      "duplicate_cause",
+      "refund_due"
+    ],
+    "model": "particle-ai/particle-1:free",
+    "attempt": 1,
+    "elapsedMs": 2460
+  },
+  {
+    "id": "R-60",
+    "variant": "renamed",
+    "action": "clarify_report",
+    "transactionIds": [
+      "T-407"
+    ],
+    "unresolved": [
+      "incident_type",
+      "reported_transfer",
+      "recipient_intent",
+      "additional_payment",
+      "refund_due",
+      "second_debit",
+      "duplicate_cause",
+      "recipient_wallet"
+    ],
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "attempt": 1,
+    "elapsedMs": 1161
+  },
+  {
+    "id": "R-43",
+    "variant": "renamed",
+    "action": "reconcile_pair",
+    "transactionIds": [
+      "T-319",
+      "T-062"
+    ],
+    "unresolved": [
+      "duplicate_cause",
+      "second_debit",
+      "refund_due",
+      "reported_transfer"
+    ],
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "attempt": 1,
+    "elapsedMs": 980
+  },
+  {
+    "id": "R-95",
+    "variant": "renamed",
+    "action": "locate_transfer",
+    "transactionIds": [],
+    "unresolved": [
+      "reported_transfer",
+      "recipient_wallet",
+      "incident_type",
+      "recipient_intent",
+      "additional_payment",
+      "duplicate_cause",
+      "refund_due",
+      "second_debit"
+    ],
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "attempt": 1,
+    "elapsedMs": 1444
+  },
+  {
+    "id": "R-08",
+    "variant": "renamed",
+    "action": "clarify_report",
+    "transactionIds": [
+      "T-635"
+    ],
+    "unresolved": [
+      "recipient_intent",
+      "reported_transfer",
+      "duplicate_cause",
+      "refund_due",
+      "second_debit",
+      "additional_payment",
+      "recipient_wallet",
+      "incident_type"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "attempt": 1,
+    "elapsedMs": 1029
+  },
+  {
+    "id": "R-17",
+    "variant": "swapped",
+    "action": "reconcile_pair",
+    "transactionIds": [
+      "T-407",
+      "T-210",
+      "T-893",
+      "T-508"
+    ],
+    "unresolved": [
+      "second_debit",
+      "recipient_wallet",
+      "reported_transfer"
+    ],
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "attempt": 1,
+    "elapsedMs": 1227
+  },
+  {
+    "id": "R-52",
+    "variant": "swapped",
+    "action": "review_warning",
+    "transactionIds": [
+      "T-635",
+      "T-776"
+    ],
+    "unresolved": [
+      "additional_payment",
+      "recipient_intent",
+      "incident_type"
+    ],
+    "model": "particle-ai/particle-1:free",
+    "attempt": 1,
+    "elapsedMs": 683
+  },
+  {
+    "id": "R-34",
+    "variant": "swapped",
+    "action": "locate_transfer",
+    "transactionIds": [
+      "T-319",
+      "T-426"
+    ],
+    "unresolved": [
+      "refund_due",
+      "second_debit",
+      "recipient_intent",
+      "reported_transfer",
+      "recipient_wallet",
+      "incident_type"
+    ],
+    "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "attempt": 1,
+    "elapsedMs": 1455
+  },
+  {
+    "id": "R-81",
+    "variant": "swapped",
+    "action": "clarify_report",
+    "transactionIds": [],
+    "unresolved": [
+      "reported_transfer",
+      "second_debit"
+    ],
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "attempt": 1,
+    "elapsedMs": 1032
+  },
+  {
+    "id": "R-29",
+    "variant": "swapped",
+    "action": null,
+    "transactionIds": null,
+    "unresolved": null,
+    "error": "incomplete",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "attempt": 2,
+    "elapsedMs": 13578
+  },
+  {
+    "id": "R-60",
+    "variant": "swapped",
+    "action": "clarify_report",
+    "transactionIds": [],
+    "unresolved": [
+      "incident_type",
+      "reported_transfer",
+      "additional_payment",
+      "duplicate_cause",
+      "refund_due",
+      "recipient_intent"
+    ],
+    "model": "particle-ai/particle-1:free",
+    "attempt": 1,
+    "elapsedMs": 905
+  },
+  {
+    "id": "R-43",
+    "variant": "swapped",
+    "action": null,
+    "transactionIds": null,
+    "unresolved": null,
+    "error": "incomplete",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "attempt": 2,
+    "elapsedMs": 31982
+  },
+  {
+    "id": "R-95",
+    "variant": "swapped",
+    "action": null,
+    "transactionIds": null,
+    "unresolved": null,
+    "error": "incomplete",
+    "model": "liquid/lfm-3-1.7b:free",
+    "attempt": 2,
+    "elapsedMs": 7967
+  },
+  {
+    "id": "R-08",
+    "variant": "swapped",
+    "action": "clarify_report",
+    "transactionIds": [
+      "T-635"
+    ],
+    "unresolved": [
+      "incident_type",
+      "reported_transfer",
+      "recipient_wallet",
+      "additional_payment",
+      "duplicate_cause",
+      "refund_due",
+      "recipient_intent"
+    ],
+    "model": "particle-ai/particle-1:free",
+    "attempt": 1,
+    "elapsedMs": 961
+  }
+]
