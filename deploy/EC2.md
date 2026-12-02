@@ -1,34 +1,77 @@
-# Đưa bản demo lên EC2
+# Triển khai trên EC2
 
-Dùng một máy Ubuntu Server 24.04 trong hạn mức AWS cuộc thi. Bản demo lưu dữ liệu mẫu trong ứng dụng, còn quyết định lưu theo phiên trình duyệt. Giám khảo dùng ngay trong một trình duyệt, không cần đăng nhập hay tạo cơ sở dữ liệu.
+Máy: `i-07279402adac9cb67` (t3.small, Ubuntu 24.04, us-east-1), IP `54.210.18.44`. App gọi Amazon Bedrock (Nova Lite) bằng IAM role `hackathon-bedrock-ec2`, không dùng access key.
 
-1. Trong AWS Console, chọn region được cấp rồi mở **EC2 → Instances**. Dùng máy được cấp nếu có. Nếu BTC cho phép tạo máy, chọn **Launch instances**, Ubuntu 24.04 LTS, loại máy trong hạn mức và đủ RAM để build Next.js. Chọn SSH key pair, bật public IPv4. Security group mở TCP 80 và 443 cho Internet, TCP 22 cho IP của bạn. Giữ file PEM ở máy của bạn.
-2. Chọn instance → **Connect → SSH client**. Dùng đúng user và hostname trong lệnh AWS đưa ra. Với Ubuntu, user mặc định thường là ubuntu.
-3. Trong DNS của tên miền đội quản lý, tạo bản ghi A cho tên demo trỏ tới public IPv4. Nếu địa chỉ EC2 đổi sau khi dừng/khởi động máy, cập nhật DNS. Tên miền và cổng 80/443 cần truy cập được để Caddy cấp chứng chỉ cho HTTPS. App dùng Web Locks và cookie phiên khi ghi quyết định.
-4. Trên Windows, từ thư mục dự án, tạo gói chỉ chứa mã nguồn ứng dụng rồi gửi lên máy. Thay YOUR-KEY.pem và HOST bằng giá trị của đội.
+## Kiến trúc
+
+- `app`: Next.js standalone, chỉ nghe `127.0.0.1:3000`, chạy read-only, bỏ mọi Linux capability, giới hạn 640 MB RAM.
+- `web`: Caddy, là cổng public duy nhất (80/443). Caddy tự xin chứng chỉ HTTPS cho `54-210-18-44.sslip.io`.
+- Cả hai dùng `network_mode: host`. Trên máy này chỉ tiến trình dùng mạng host mới lấy được credential của role từ IMDS.
+- Log là JSON trên stdout, xoay vòng 3 × 10 MB. Mỗi lần gọi Bedrock ghi model, số token, độ trễ và chi phí ước tính. Prompt không bao giờ được ghi vào log.
+
+## Vercel → EC2 → Bedrock
+
+Demo chính thức là https://momo-tech-day-hackathon.vercel.app. Bản dự phòng là https://54-210-18-44.sslip.io.
+
+- Vercel chỉ chuyển tiếp `/api/evaluate`, `/api/socratic`, `/api/policy` và `/api/investigate` sang EC2. Mỗi request mang header `Authorization: Bearer <AI_UPSTREAM_SECRET>`, timeout 12 s (Copilot 16 s). Caddy không ghi header `Authorization` vào log.
+- Request không có header là request public từ bản dự phòng. Request có header sai bị trả về 401.
+- Khi EC2 lỗi, quá thời gian hoặc trả 401/5xx, Vercel trả lời bằng bộ luật cục bộ với `fallbackReason: "upstream"`.
+- Request thành công có `engine.via: "ec2"` (Copilot: `via: "ec2"`) và header `x-ai-upstream: ec2`. EC2 ghi `api.request` với `source` và `requestId` trùng với header `x-cs-request-id`.
+
+Biến môi trường:
+
+| Nơi | Biến |
+|---|---|
+| Vercel (Production + Preview, Sensitive) | `AI_UPSTREAM_URL=https://54-210-18-44.sslip.io`, `AI_UPSTREAM_SECRET` |
+| EC2 `deploy/.env` | `AI_UPSTREAM_SECRET` (cùng giá trị), cùng các giới hạn bên dưới |
+
+Giới hạn trên EC2:
+
+| Nguồn | Studio | Copilot |
+|---|---|---|
+| Public (bản dự phòng) | 10 request/phút/IP, tổng 60/phút | 5 request/phút/IP |
+| Vercel (theo IP người dùng) | 40 request/phút/IP, tổng 240/phút | 12 request/phút/IP |
+
+Copilot của cả hai nguồn dùng chung tổng 60 request/phút. Ngoài ra còn ngân sách chung 500.000 token/ngày và 100.000 token/giờ, tính cả lần thử lại khi model trả sai, và tối đa 3 lệnh gọi Bedrock chạy cùng lúc. Bộ đếm token lưu trên volume `ai_data` nên không mất khi khởi động lại container.
+
+**Đổi khóa bí mật:**
+1. Tạo khóa mới (ít nhất 32 ký tự).
+2. Cập nhật `AI_UPSTREAM_SECRET` trong `deploy/.env` trên EC2, rồi chạy `sudo docker compose up -d`.
+3. Cập nhật biến cùng tên trên Vercel, rồi Redeploy.
+
+Giữa bước 2 và bước 3, Vercel trả lời bằng bộ luật cục bộ.
+
+**Rollback:**
+- Vercel: dùng Instant Rollback trong dashboard. Hoặc xóa `AI_UPSTREAM_URL` rồi redeploy để chỉ dùng bộ luật cục bộ.
+- EC2: chạy `rollback.sh`, xem mục dưới.
+
+## Deploy, rollback, kiểm tra
+
+Chạy từ thư mục gốc repo trên Windows. File key đã nằm trong `.gitignore` (`*.pem`).
 
 ```powershell
-tar -czf work/ec2-demo.tgz deploy src public package.json tsconfig.json next-env.d.ts next.config.js tailwind.config.ts postcss.config.js .dockerignore
-scp -i YOUR-KEY.pem work/ec2-demo.tgz ubuntu@HOST:~/
-ssh -i YOUR-KEY.pem ubuntu@HOST
+./deploy/scripts/deploy.ps1 -KeyPath .\hackathon-092.pem
 ```
 
-5. Trên EC2, cài Docker rồi chạy hai dịch vụ. Thay demo.example.org bằng tên vừa cấu hình DNS.
+Script upload mã nguồn theo danh sách cho phép, rồi build image ngay trên EC2. Máy có ít hơn 2,5 GB RAM thì script tự thêm 2 GB swap. Bản mới chỉ được bật khi health check đạt. Nếu không đạt, script tự quay về bản trước.
+
+Trên EC2:
 
 ```sh
-sudo apt-get update
-sudo apt-get install -y docker.io docker-compose-v2
-sudo systemctl enable --now docker
-mkdir -p ~/cognitive-shield
-tar -xzf ~/ec2-demo.tgz -C ~/cognitive-shield
+bash ~/cognitive-shield/deploy/scripts/rollback.sh          # về bản trước
+bash ~/cognitive-shield/deploy/scripts/rollback.sh <tag>    # về một tag cụ thể
 cd ~/cognitive-shield/deploy
-umask 077
-echo 'DEMO_DOMAIN=demo.example.org' > .env
-sudo docker compose up -d --build
-sudo docker compose ps
+sudo docker compose exec -T app node scripts/bedrock-smoke.mjs   # IAM role + 1 lệnh Converse từ trong container
+sudo docker compose logs --no-log-prefix app | grep bedrock.converse | tail
+cat ~/cognitive-shield/releases.log
 ```
 
-6. Để dùng OpenRouter, mở file deploy/.env trên EC2 bằng trình soạn thảo và thêm RISK_OPS_PROVIDER=openrouter, OPENROUTER_MODEL=openrouter/free, OPENROUTER_API_KEY với khóa của đội. Chạy lại `sudo docker compose up -d`. Chế độ mặc định là tra cứu cục bộ; nếu nhà cung cấp lỗi, Copilot hiển thị đường dự phòng.
-7. Trên điện thoại qua 4G hoặc máy ngoài mạng của đội, mở https://demo.example.org/risk-ops. Chạy cả luồng trước duyệt, sau duyệt và W101 trên **cùng trình duyệt**. Kiểm tra giờ hiệu lực, nguồn dẫn và tải lại. Chỉ sau đó mới thay đường dẫn trong hướng dẫn A4 để nộp. Khi lỗi, xem `sudo docker compose logs --tail=80 web app`. Tránh chia sẻ file .env hay private key.
+Cấu hình nằm ở `~/cognitive-shield/deploy/.env` (quyền 600, tạo từ `deploy/.env.example`). Script sẽ từ chối deploy nếu file này chứa `AWS_ACCESS_KEY_ID`.
 
-[SSH vào EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-linux-inst-ssh.html) · [Caddy HTTPS](https://caddyserver.com/docs/quick-starts/https)
+## Truy cập trực tiếp
+
+Security group đã mở TCP 80 và 443. Để kiểm tra app mà không đi qua Caddy, dùng SSH tunnel:
+
+```powershell
+ssh -i .\hackathon-092.pem -N -L 3211:127.0.0.1:3000 ubuntu@54.210.18.44   # rồi mở http://127.0.0.1:3211
+```

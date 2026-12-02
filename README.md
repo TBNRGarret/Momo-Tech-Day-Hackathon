@@ -29,19 +29,13 @@ npm install
 pnpm install
 ```
 
-### 3.2. Cấu hình AWS Bedrock (Tùy chọn)
-Sao chép file `.env.example` thành `.env.local` và điền credentials từ AWS Console / Kiro IDE:
-```bash
-cp .env.example .env.local
-```
-Điền các giá trị:
-```env
-AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=AKIA...
-AWS_SECRET_ACCESS_KEY=...
-# AWS_SESSION_TOKEN=... (nếu dùng tài khoản tạm thời từ AWS Event Engine/Kiro)
-BEDROCK_MODEL_ID=anthropic.claude-3-5-haiku-20241022-v1:0
-```
+### 3.2. AWS Bedrock (Amazon Nova)
+Demo chính thức: https://momo-tech-day-hackathon.vercel.app. Bản dự phòng: https://54-210-18-44.sslip.io.
+
+Máy chủ Vercel chuyển tiếp bốn route AI (`/api/evaluate`, `/api/socratic`, `/api/policy`, `/api/investigate`) qua HTTPS tới EC2, kèm một khóa bí mật chỉ nằm ở phía máy chủ. EC2 gọi `us.amazon.nova-lite-v1:0` qua Converse API bằng IAM role của instance, không cần access key. Khi EC2 không phản hồi, Vercel trả lời bằng bộ luật cục bộ. Xem [deploy/EC2.md](deploy/EC2.md).
+
+- Bộ luật cục bộ quyết định mức can thiệp và các lựa chọn trả lời ở checkout. Nova viết lập luận, chấm điểm trong khoảng ứng với mức đó, viết lại câu hỏi phản tư, biên dịch chỉ thị chính sách thành AST JSON có danh sách trường cho phép, và chọn bằng chứng cho Copilot.
+- Mọi đầu ra của model được kiểm tra theo schema và thử lại một lần nếu sai. Mỗi lần gọi có timeout, có ngân sách token theo ngày và có giới hạn tần suất. Khi có lỗi, hệ thống quay về bộ luật cục bộ, và giao diện ghi rõ nguồn phân tích.
 
 #### Copilot điều tra tại `/risk-ops`
 
