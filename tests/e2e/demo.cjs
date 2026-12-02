@@ -194,6 +194,167 @@ test("ba preset độc lập ở Studio", async () => {
     await button(name).click();
     await Promise.all([evaluated, inquiry]);
     await text(receiver).waitFor();
-    await (clean ? button("Xác nhận chuyển tiền ngay") : button("Tạm hoãn 15 phút & Nhờ người thân xác thực")).waitFor();
+    await (clean ? button("Xác nhận chuyển tiền ngay") : button("Tạm hoãn 15 phút")).waitFor();
   }
+});
+
+test("Studio giữ đúng lệnh trong 15 phút, kể cả đổi preset và tải lại", async () => {
+  await page.clock.install();
+  await page.goto("/");
+  const bypass = button("Tôi hiểu rủi ro và xác nhận tự chịu trách nhiệm");
+  assert.equal(await bypass.isEnabled(), false);
+  await page.getByRole("button", {name: /Đúng, tôi đang nghe điện thoại/}).click();
+  const locked = button("Chuyển tiền đang tạm hoãn");
+  await locked.waitFor();
+  assert.equal(await locked.isEnabled(), false);
+  await button("3. Giao dịch người quen bình thường").click();
+  await button("Xác nhận chuyển tiền ngay").click();
+  await text("Đã xác nhận giao dịch mô phỏng.").waitFor();
+  await button("1. Giả danh Công an dọa bắt").click();
+  await page.reload();
+  await locked.waitFor();
+  await page.clock.fastForward(14 * 60_000);
+  assert.equal(await locked.isEnabled(), false);
+  await page.clock.fastForward(60_000);
+  const resume = button("Xác nhận lại sau thời gian tạm hoãn");
+  await resume.waitFor();
+  page.once("dialog", dialog => dialog.accept());
+  await resume.click();
+  await text("Đã xác nhận giao dịch mô phỏng.").waitFor();
+});
+
+test("Studio bẫy việc làm cho hoãn tự nguyện hoặc xác nhận sau phản hồi", async () => {
+  await page.goto("/");
+  await button("2. Bẫy việc làm nạp hoa hồng").click();
+  await button("Tạm hoãn 15 phút").click();
+  await button("Chuyển tiền đang tạm hoãn").waitFor();
+  await button("Hủy lệnh mô phỏng").click();
+  await text("Đã hủy giao dịch mô phỏng.").waitFor();
+  await button("Bắt đầu lượt mô phỏng mới").click();
+  await page.getByRole("button",{name:/Tôi quen biết công ty này/}).click();
+  page.once("dialog", dialog => dialog.accept());
+  await button("Tôi hiểu rủi ro và xác nhận tự chịu trách nhiệm").click();
+  await text("Đã xác nhận giao dịch mô phỏng.").waitFor();
+});
+
+test("Studio giữ lệnh nạp thêm và cho xác nhận riêng ở ca giả danh", async () => {
+  await page.goto("/");
+  await button("2. Bẫy việc làm nạp hoa hồng").click();
+  await page.getByRole("button", {name:/Họ thông báo phải nạp nốt/}).click();
+  assert.equal(await button("Chuyển tiền đang tạm hoãn").isDisabled(), true);
+  await button("1. Giả danh Công an dọa bắt").click();
+  await page.getByRole("button", {name:/Không, tôi tự nguyện/}).click();
+  const proceed = button("Tôi hiểu rủi ro và xác nhận tự chịu trách nhiệm");
+  page.once("dialog", dialog => dialog.dismiss());
+  await proceed.click();
+  assert.equal(await text("Đã xác nhận giao dịch mô phỏng.").count(), 0);
+  page.once("dialog", dialog => dialog.accept());
+  await proceed.click();
+  await text("Đã xác nhận giao dịch mô phỏng.").waitFor();
+  await button("2. Bẫy việc làm nạp hoa hồng").click();
+  await button("Chuyển tiền đang tạm hoãn").waitFor();
+});
+
+test("W201 hết hạn 11:23 dù lệnh 11:25 mở trước khi phê duyệt", async () => {
+  const checkout = await context.newPage();
+  await checkout.goto("/checkout?wallet=W201");
+  const plainOrder = checkout.getByRole("button", {name:"Xác nhận chuyển tiền mô phỏng"});
+  await plainOrder.waitFor();
+  await page.goto("/risk-ops");
+  await button("CASE-02 W201").click();
+  await button("11:20").click();
+  await approveFor(3);
+  await text("Đã ghi lúc 11:20 · Phê duyệt cảnh báo W201").waitFor();
+  await checkout.reload();
+  await plainOrder.waitFor();
+  assert.equal(await checkout.getByRole("button", {name:"Dừng để kiểm tra"}).count(), 0);
+  await plainOrder.click();
+  await checkout.getByText("Đã xác nhận lệnh trong mô phỏng.", {exact:true}).waitFor();
+});
+
+test("checkout đang mở nhận quyết định từ tab khác; người gửi vẫn có quyền xác nhận", async () => {
+  const checkout = await context.newPage();
+  await checkout.goto("/checkout?wallet=W201");
+  await checkout.getByRole("button", {name:"Xác nhận chuyển tiền mô phỏng"}).waitFor();
+  await page.goto("/risk-ops");
+  await button("CASE-02 W201").click();
+  await button("11:20").click();
+  await approveFor(30);
+  await checkout.getByRole("button", {name:"Dừng để kiểm tra"}).waitFor();
+  await checkout.getByRole("button", {name:/Họ thông báo phải nạp nốt/}).click();
+  await checkout.getByRole("button", {name:"Tiếp tục xác nhận mô phỏng"}).click();
+  await checkout.reload();
+  await checkout.getByText("Đã xác nhận lệnh trong mô phỏng.", {exact:true}).waitFor();
+  assert.equal(await checkout.getByRole("button", {name:"Dừng để kiểm tra"}).count(), 0);
+});
+
+test("Studio vẫn hoàn thành ba ca khi dịch vụ đánh giá tạm ngừng", async () => {
+  await page.route("**/api/evaluate", route => route.fulfill({status:503, body:"Unavailable"}));
+  await page.goto("/");
+  await button("Tạm hoãn 15 phút").click();
+  assert.equal(await button("Chuyển tiền đang tạm hoãn").isDisabled(), true);
+  await button("2. Bẫy việc làm nạp hoa hồng").click();
+  await page.getByRole("button", {name:/Họ thông báo phải nạp nốt/}).click();
+  assert.equal(await button("Chuyển tiền đang tạm hoãn").isDisabled(), true);
+  await button("3. Giao dịch người quen bình thường").click();
+  await button("Xác nhận chuyển tiền ngay").click();
+  await text("Đã xác nhận giao dịch mô phỏng.").waitFor();
+  await page.reload();
+  await button("Chuyển tiền đang tạm hoãn").waitFor();
+});
+
+test("Studio áp dụng mức 3 từ dịch vụ và giữ lệnh khi mở Benchmark", async () => {
+  await page.route("**/api/evaluate", async route => {
+    const response = await route.fetch();
+    const assessment = await response.json();
+    await route.fulfill({json:{...assessment, level:3}});
+  });
+  await page.goto("/");
+  const held = button("Chuyển tiền đang tạm hoãn");
+  await held.waitFor();
+  await button("Benchmark · Dữ liệu mock").click();
+  await page.getByRole("heading", {name:"Benchmark · Số liệu mô phỏng (mock)"}).waitFor();
+  await page.getByText(/giá trị đặt sẵn/).waitFor();
+  await button("Đóng cửa sổ Benchmark").click();
+  assert.equal(await held.isDisabled(), true);
+  await button("Hủy lệnh mô phỏng").click();
+  await page.reload();
+  await text("Đã hủy giao dịch mô phỏng.").waitFor();
+});
+
+test("Risk Ops yêu cầu bổ sung khi ẩn đơn, đóng W101 khi đối soát được", async () => {
+  await page.goto("/risk-ops");
+  await button("CASE-01 W101").click();
+  await button("11:09").click();
+  const hide = page.getByLabel("Ẩn chứng từ");
+  await hide.check();
+  assert.equal(await button("Đóng cảnh báo thu hộ W101").count(), 0);
+  await button("Yêu cầu bổ sung đơn hàng W101").click();
+  await text("Đã ghi lúc 11:09 · Yêu cầu bổ sung đơn hàng W101").waitFor();
+  await hide.uncheck();
+  await button("Đóng cảnh báo thu hộ W101").click();
+  await text("Đã ghi lúc 11:09 · Đóng cảnh báo thu hộ W101").waitFor();
+  await openOrder();
+  await checkOrder("W101", false);
+});
+
+test("Studio biên dịch chỉ thị tiếng Việt trong khi lệnh đang hoãn", async () => {
+  await page.goto("/");
+  await button("Tạm hoãn 15 phút").click();
+  await page.getByPlaceholder("Nhập quy tắc chính sách mới bằng tiếng Việt...").fill("Kiểm tra nạp tiền làm nhiệm vụ");
+  page.once("dialog", dialog => dialog.accept());
+  await button("Áp dụng Policy").click();
+  await page.getByText(/COMPILED: rule_task_fraud/).waitFor();
+  assert.equal(await button("Chuyển tiền đang tạm hoãn").isDisabled(), true);
+});
+
+test("Copilot báo thời gian chờ khi hết lượt và cho gửi lại", async () => {
+  await page.route("**/api/investigate", route => route.fulfill({
+    status:429, headers:{"Retry-After":"7"}, json:{error:"Đã đạt giới hạn câu hỏi Copilot."},
+  }), {times:1});
+  await page.goto("/risk-ops");
+  await button("Đã có ai trình báo?").click();
+  await page.getByText(/Vui lòng thử lại sau 7 giây/).waitFor();
+  await button("Gửi câu hỏi").click();
+  await page.getByRole("heading", {name:"Đã có ai trình báo?"}).waitFor();
 });

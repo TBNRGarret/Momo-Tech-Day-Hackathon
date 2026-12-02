@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { PRESET_SCENARIOS } from "@/data/presets";
@@ -12,85 +12,110 @@ import { TransactionDetails } from "@/components/checkout/TransactionDetails";
 import { CognitiveShieldWidget } from "@/components/checkout/CognitiveShieldWidget";
 import { RiskOpsConsole } from "@/components/ops/RiskOpsConsole";
 
+type Order = { phase: "ready" | "confirmed" | "cancelled" } | { phase: "held"; until: number; reason: string };
+const holdDuration = 15 * 60_000;
+
+function loadOrder(key: string): Order {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (saved?.phase === "held" && Number.isFinite(saved.until) && typeof saved.reason === "string") return saved;
+    if (saved?.phase === "confirmed" || saved?.phase === "cancelled") return { phase: saved.phase };
+  } catch { /* Storage may be unavailable in private browsing. */ }
+  return { phase: "ready" };
+}
+
 export default function Home() {
-  const [activeScenarioId, setActiveScenarioId] = useState<string>("police");
-  const [currentPreset, setCurrentPreset] = useState<ScenarioPreset>(PRESET_SCENARIOS.police);
-  const [evaluation, setEvaluation] = useState<CoercionEvaluation>(PRESET_SCENARIOS.police.defaultEvaluation);
-  const [inquiry, setInquiry] = useState<SocraticInquiry | null>(PRESET_SCENARIOS.police.defaultSocratic);
-  const [policyCode, setPolicyCode] = useState<string>(PRESET_SCENARIOS.police.defaultCompiledPolicy);
-  const [isBenchmarkOpen, setIsBenchmarkOpen] = useState<boolean>(false);
+  const [selection, setSelection] = useState({ id: "police", revision: 0 });
+  return <ScenarioStudio key={selection.revision} currentPreset={PRESET_SCENARIOS[selection.id]}
+    onSelect={id => setSelection(prev => ({ id, revision: prev.revision + 1 }))} />;
+}
 
-  const handleSelectScenario = async (id: string) => {
-    setActiveScenarioId(id);
-    const preset = PRESET_SCENARIOS[id];
-    if (!preset) return;
+function ScenarioStudio({ currentPreset, onSelect }: { currentPreset: ScenarioPreset; onSelect: (id: string) => void }) {
+  const [assessment, setAssessment] = useState(currentPreset.defaultEvaluation);
+  const [inquiry, setInquiry] = useState<SocraticInquiry | null>(currentPreset.defaultSocratic);
+  const [policyCode, setPolicyCode] = useState(currentPreset.defaultCompiledPolicy);
+  const [isBenchmarkOpen, setIsBenchmarkOpen] = useState(false);
+  const [order, setOrder] = useState<Order | null>(null);
+  const [now, setNow] = useState(0);
+  const [answered, setAnswered] = useState<SocraticInquiry | null>(null);
+  const storageKey = "studio-order-v1:" + currentPreset.id;
 
-    setCurrentPreset(preset);
-    setEvaluation(preset.defaultEvaluation);
-    setInquiry(preset.defaultSocratic);
-    setPolicyCode(preset.defaultCompiledPolicy);
-
-    // Dynamic Live Call to API for Realtime Evaluation
-    try {
-      const evalRes = await fetch("/api/evaluate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(preset.payload),
+  useEffect(() => {
+    setNow(Date.now());
+    setOrder(loadOrder(storageKey));
+    const controller = new AbortController();
+    async function evaluate() {
+      const post = (url: string, data: unknown) => fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data), signal: controller.signal,
       });
-      if (evalRes.ok) {
-        const liveEval = await evalRes.json();
-        setEvaluation(liveEval);
-
-        if (liveEval.level >= 2) {
-          const socraticRes = await fetch("/api/socratic", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ payload: preset.payload, evaluation: liveEval }),
-          });
-          if (socraticRes.ok) {
-            const { inquiry: liveInquiry } = await socraticRes.json();
-            if (liveInquiry) setInquiry(liveInquiry);
+      const res = await post("/api/evaluate", currentPreset.payload);
+      if (!res.ok) return;
+      const live: CoercionEvaluation = await res.json();
+      if (controller.signal.aborted) return;
+      setAssessment(live);
+      if (live.level === 2) {
+        const response = await post("/api/socratic", { payload: currentPreset.payload, evaluation: live });
+        if (response.ok) {
+          const { inquiry: question } = await response.json();
+          if (question && !controller.signal.aborted) {
+            // Preserve a response to a question already displayed and answered.
+            setInquiry(previous => JSON.stringify(question.options) === JSON.stringify(previous?.options) ? previous : question);
           }
         }
       }
-    } catch (err) {
-      console.warn("Live API call fallback to default preset values:", err);
     }
-  };
+    evaluate().catch(() => {}); // The preset is usable when the live service is unavailable.
+    return () => controller.abort();
+  }, [currentPreset, storageKey]);
 
-  const handleHoldTriggered = () => {
-    alert(
-      "🛡️ ĐÃ KÍCH HOẠT BƯỚC BẢO VỆ AN TOÀN:\n\n• Giao dịch được bảo lưu 15 phút (Cooling-off period).\n• Bản mô phỏng ghi nhận yêu cầu xác minh với người tin cậy.\n• Bạn có thể hủy lệnh bất cứ lúc nào mà không sợ bị ép buộc tâm lý."
-    );
-  };
+  const saveOrder = React.useCallback((next: Order) => {
+    try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Keep the order in memory. */ }
+    setOrder(next);
+  }, [storageKey]);
 
-  const handleProceedAnyway = () => {
-    if (
-      confirm(
-        "⚠️ CẢNH BÁO QUAN TRỌNG TRONG BẢN MÔ PHỎNG:\n\nTài khoản người nhận có dấu hiệu lừa đảo rất cao. Bạn có tuyệt đối chắc chắn muốn tiếp tục chuyển số tiền này và tự chịu hoàn toàn trách nhiệm?"
-      )
-    ) {
-      alert("Giao dịch đã được ghi nhận vào diện Rủi ro cao theo yêu cầu của bạn.");
-    }
-  };
+  const beginHold = React.useCallback((reason: string) => {
+    const start = Date.now();
+    setNow(start);
+    saveOrder({ phase: "held", until: start + holdDuration, reason });
+  }, [saveOrder]);
 
-  const handleAnswerSelected = (option: SocraticOption) => {
-    if (option.isCoercedAnswer) {
-      setEvaluation((prev) => ({
-        ...prev,
-        score: Math.min(prev.score + 10, 99),
-        level: 3,
-        levelName: "Mandatory Hold (Level 3)",
-        scoreLabel: "Khẩn cấp: Xác nhận bị hối thúc tâm lý",
-        scoreClass: "danger",
-        reasoningSteps: [
-          ...prev.reasoningSteps,
-          "Phản hồi từ người dùng: Xác nhận đang chịu áp lực gọi điện từ bên ngoài. AI tự động kích hoạt chế độ bảo vệ tối đa Level 3.",
-        ],
-      }));
-    }
-  };
+  useEffect(() => {
+    if (assessment.level === 3 && order?.phase === "ready") beginHold("Đánh giá giao dịch yêu cầu tạm hoãn.");
+  }, [assessment.level, order, beginHold]);
 
+  useEffect(() => {
+    if (order?.phase !== "held") return;
+    const timer = window.setInterval(() => {
+      const time = Date.now();
+      setNow(time);
+      if (time >= order.until) window.clearInterval(timer);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [order]);
+
+  const remaining = order?.phase === "held" ? Math.max(0, Math.ceil((order.until - now) / 1000)) : 0;
+  const evaluation: CoercionEvaluation = order?.phase === "held" ? {
+    ...assessment, level: 3, levelName: "Tạm hoãn (Level 3)",
+    reasoningSteps: [...assessment.reasoningSteps, order.reason],
+  } : assessment;
+
+  function proceed() {
+    if (!order) return;
+    if (order.phase === "held") {
+      if (Date.now() < order.until) return;
+    } else if (order.phase !== "ready" || assessment.level === 3 ||
+        (assessment.level === 2 && (!answered || answered !== inquiry))) return;
+    if ((order.phase === "held" || assessment.level >= 2) &&
+        !window.confirm("Bạn xác nhận tiếp tục chuyển tiền trong bản mô phỏng?")) return;
+    saveOrder({ phase: "confirmed" });
+  }
+
+  function selectAnswer(option: SocraticOption) {
+    if (order?.phase !== "ready") return;
+    if (option.isCoercedAnswer) beginHold("Người gửi đã chọn: " + option.label);
+    else setAnswered(inquiry);
+  }
   const handlePolicyApplied = (compiledRule: string) => {
     setPolicyCode(compiledRule);
     alert(
@@ -115,8 +140,8 @@ export default function Home() {
       </header>
       {/* Top Scenario Presets & Benchmark Launch Button */}
       <TopScenarioBar
-        activeScenarioId={activeScenarioId}
-        onSelectScenario={handleSelectScenario}
+        activeScenarioId={currentPreset.id}
+        onSelectScenario={onSelect}
         onOpenBenchmark={() => setIsBenchmarkOpen(true)}
       />
 
@@ -132,13 +157,31 @@ export default function Home() {
           </div>
           <MobilePhoneFrame>
             <TransactionDetails payload={currentPreset.payload} />
-            <CognitiveShieldWidget
-              evaluation={evaluation}
-              inquiry={inquiry}
-              onHoldTriggered={handleHoldTriggered}
-              onProceedAnyway={handleProceedAnyway}
-              onAnswerSelected={handleAnswerSelected}
-            />
+            {order === null ? <p>Đang mở lệnh mô phỏng…</p> : order.phase === "held" ? (
+              <section className="space-y-3 rounded-xl border border-rose-300 bg-rose-50 p-4">
+                <h2 className="font-bold">{remaining ? "Đang tạm hoãn · Tiền chưa chuyển" : "Đã hết thời gian tạm hoãn · Tiền chưa chuyển"}</h2>
+                <p className="text-sm">{order.reason}</p>
+                {remaining > 0 && <p className="text-sm">Thời gian còn lại <strong className="tabular-nums">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</strong>. Bạn có thể liên hệ người tin cậy để kiểm tra.</p>}
+                <button disabled={remaining > 0} onClick={proceed} className="w-full rounded-xl bg-momo p-3 text-sm font-semibold text-white disabled:bg-slate-500">
+                  {remaining ? "Chuyển tiền đang tạm hoãn" : "Xác nhận lại sau thời gian tạm hoãn"}
+                </button>
+                <button onClick={() => saveOrder({ phase: "cancelled" })} className="w-full rounded-xl border p-2 text-sm">Hủy lệnh mô phỏng</button>
+              </section>
+            ) : order.phase === "ready" ? (
+              <CognitiveShieldWidget
+                key={JSON.stringify(inquiry?.options)}
+                evaluation={assessment}
+                inquiry={assessment.level >= 2 ? inquiry : null}
+                onHoldTriggered={() => beginHold("Người gửi đã yêu cầu tạm hoãn 15 phút.")}
+                onProceedAnyway={proceed}
+                onAnswerSelected={selectAnswer}
+              />
+            ) : (
+              <section className="space-y-3 rounded-xl border p-4">
+                <p role="status">{order.phase === "confirmed" ? "Đã xác nhận giao dịch mô phỏng." : "Đã hủy giao dịch mô phỏng."}</p>
+                <button onClick={() => { setAnswered(null); saveOrder({ phase: "ready" }); }} className="text-sm font-semibold text-momo">Bắt đầu lượt mô phỏng mới</button>
+              </section>
+            )}
           </MobilePhoneFrame>
         </div>
 

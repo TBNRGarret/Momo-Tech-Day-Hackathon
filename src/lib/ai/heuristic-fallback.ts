@@ -1,5 +1,6 @@
 import { CoercionEvaluation, SocraticInquiry, TransactionPayload } from "@/types";
 import { IAIProvider } from "./types";
+import { PRESET_SCENARIOS } from "@/data/presets";
 
 export class HeuristicFallbackProvider implements IAIProvider {
   name = "Adaptive Cognitive Engine (Offline/Zero-Crash Fallback)";
@@ -115,6 +116,7 @@ export class HeuristicFallbackProvider implements IAIProvider {
     evaluation: CoercionEvaluation
   ): Promise<SocraticInquiry | null> {
     if (evaluation.level < 2) return null;
+    if (payload.category === "task_fraud") return PRESET_SCENARIOS.job.defaultSocratic;
 
     const memoLower = (payload.memo || "").toLowerCase();
 

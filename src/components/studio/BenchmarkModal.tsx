@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { BENCHMARK_SUMMARY_METRICS } from "@/data/benchmark-dataset";
+import React from "react";
+import { BENCHMARK_SUMMARY_METRICS as metrics } from "@/data/benchmark-dataset";
 
 interface BenchmarkModalProps {
   isOpen: boolean;
@@ -7,28 +7,6 @@ interface BenchmarkModalProps {
 }
 
 export const BenchmarkModal: React.FC<BenchmarkModalProps> = ({ isOpen, onClose }) => {
-  const [isRunning, setIsRunning] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [metrics, setMetrics] = useState(BENCHMARK_SUMMARY_METRICS);
-
-  useEffect(() => {
-    if (isOpen) {
-      setIsRunning(true);
-      setProgress(0);
-      const interval = setInterval(() => {
-        setProgress((prev) => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setIsRunning(false);
-            return 100;
-          }
-          return prev + 10;
-        });
-      }, 150);
-      return () => clearInterval(interval);
-    }
-  }, [isOpen]);
-
   if (!isOpen) return null;
 
   return (
@@ -37,10 +15,10 @@ export const BenchmarkModal: React.FC<BenchmarkModalProps> = ({ isOpen, onClose 
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
           <div>
             <h3 className="font-bold text-base text-slate-900">
-              Đối sánh thực nghiệm: 3 Baseline trên 100 kịch bản
+              Benchmark · Số liệu mô phỏng (mock)
             </h3>
             <p className="text-xs text-slate-500">
-              Thực nghiệm đo lường hiệu quả nhận thức tài chính theo chuẩn Behavioral Economics
+              Các tỷ lệ và độ trễ bên dưới là giá trị đặt sẵn để minh họa 100 kịch bản giả lập.
             </p>
           </div>
           <button
@@ -52,22 +30,6 @@ export const BenchmarkModal: React.FC<BenchmarkModalProps> = ({ isOpen, onClose 
             </svg>
           </button>
         </div>
-
-        {/* Live Simulation Progress Bar */}
-        {isRunning && (
-          <div className="mb-4 bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div className="flex justify-between text-xs text-slate-700 font-medium mb-1.5">
-              <span>Đang đánh giá 100 giao dịch mẫu...</span>
-              <span className="font-mono text-momo font-bold">{progress}%</span>
-            </div>
-            <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-              <div
-                className="bg-momo h-full transition-all duration-150"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-        )}
 
         {/* Benchmark Results Table */}
         <div className="overflow-x-auto mb-4 border border-slate-200 rounded-xl">
@@ -134,13 +96,13 @@ export const BenchmarkModal: React.FC<BenchmarkModalProps> = ({ isOpen, onClose 
                   <div className="text-[11px] text-emerald-800">Can thiệp phản tư thích ứng theo ngữ cảnh</div>
                 </td>
                 <td className="py-3 px-3 text-center text-emerald-700 font-bold tabular-nums">
-                  {metrics.systemC.warningIgnoredRate}% (Giảm 85%)
+                  {metrics.systemC.warningIgnoredRate}%
                 </td>
                 <td className="py-3 px-3 text-center text-emerald-700 font-bold tabular-nums">
                   {metrics.systemC.scamLossPreventionRate}%
                 </td>
                 <td className="py-3 px-3 text-center text-emerald-700 font-bold tabular-nums">
-                  0% (Không làm phiền)
+                  {metrics.systemC.cleanFrictionRate}%
                 </td>
                 <td className="py-3 px-3 text-center text-emerald-800 font-mono font-bold">
                   +{metrics.systemC.avgDecisionTimeSec}s
@@ -148,10 +110,6 @@ export const BenchmarkModal: React.FC<BenchmarkModalProps> = ({ isOpen, onClose 
               </tr>
             </tbody>
           </table>
-        </div>
-
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 leading-relaxed mb-4">
-          <span className="font-bold text-slate-800">Kết luận thực nghiệm cốt lõi:</span> Cognitive Shield giúp người dùng nhận thức đúng mối đe dọa lừa đảo thông qua câu hỏi phản tư ngữ cảnh (giảm 85% tỷ lệ nhấp bừa bỏ qua), trong khi đạt tỷ lệ <strong>0% cản trở giao dịch sạch</strong> — điều mà các hệ thống rule cứng truyền thống không thể làm được.
         </div>
 
         <div className="flex justify-end">

@@ -59,6 +59,11 @@ export function InvestigationCopilot({ snapshot, hiddenEvidenceIds }: { snapshot
         method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
         body: JSON.stringify({ caseId: snapshot.id, asOf: snapshot.asOf, variant: snapshot.variant, hiddenEvidenceIds, question: query }),
       });
+      if (res.status === 429) {
+        const seconds = Number(res.headers.get("Retry-After")) || 60;
+        if (!controller.signal.aborted) setError(`Đã đạt giới hạn câu hỏi Copilot. Vui lòng thử lại sau ${seconds} giây.`);
+        return;
+      }
       if (!res.ok) throw new Error();
       const data: InvestigationAnswer = await res.json();
       if (!controller.signal.aborted) setAnswer(data);

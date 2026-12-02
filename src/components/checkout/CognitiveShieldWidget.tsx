@@ -46,7 +46,7 @@ export const CognitiveShieldWidget: React.FC<CognitiveShieldWidgetProps> = ({
           Người nhận tin cậy và lịch sử giao dịch ổn định. Hệ thống không tạo thêm bước cản trở để giữ trải nghiệm mượt mà.
         </p>
         <button
-          onClick={() => alert("✓ Xác nhận thanh toán thành công!")}
+          onClick={onProceedAnyway}
           className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2.5 rounded-lg transition-colors shadow-sm"
         >
           Xác nhận chuyển tiền ngay
@@ -69,7 +69,7 @@ export const CognitiveShieldWidget: React.FC<CognitiveShieldWidgetProps> = ({
           Đây là lần đầu bạn chuyển tiền tới tài khoản này. Hãy xác nhận kỹ thông tin người nhận.
         </p>
         <button
-          onClick={() => alert("✓ Đã xác nhận thông tin.")}
+          onClick={onProceedAnyway}
           className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs py-2.5 rounded-lg transition-colors"
         >
           Tôi đã kiểm tra & Tiếp tục
@@ -133,12 +133,13 @@ export const CognitiveShieldWidget: React.FC<CognitiveShieldWidgetProps> = ({
           <svg className="h-4 w-4 shrink-0" aria-hidden fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Tạm hoãn 15 phút & Nhờ người thân xác thực
+          Tạm hoãn 15 phút
         </button>}
 
         <button
+          disabled={!pendingOrder && (evaluation.level === 3 || !inquiry?.options.some(option => option.id === selectedOptId && !option.isCoercedAnswer))}
           onClick={onProceedAnyway}
-          className="w-full bg-transparent text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-300 font-medium text-[11px] py-2 rounded-lg transition-colors"
+          className="w-full bg-transparent text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-300 font-medium text-[11px] py-2 rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50"
         >
           {pendingOrder ? "Tiếp tục xác nhận mô phỏng" : "Tôi hiểu rủi ro và xác nhận tự chịu trách nhiệm"}
         </button>
