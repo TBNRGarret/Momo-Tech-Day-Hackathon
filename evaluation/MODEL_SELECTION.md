@@ -1,5 +1,7 @@
 # Cognitive Shield · production model selection
 
+> **Note added later on 2026-12-02:** the 62-case held-out set below has since informed decisions (the D1 recommendation and the guarded-escalation design), so it is no longer an untouched test set. The escalation release was measured on a new frozen regression set instead; see [HYBRID_DECISION_REPORT.md](HYBRID_DECISION_REPORT.md). The results below are unchanged.
+
 **Decision (deployed 2026-12-02):** Amazon Nova Pro (`us.amazon.nova-pro-v1:0`) with the revised prompts (P1). The strategy stays D0: the rule engine decides the checkout level, and the model explains, scores, recommends, rewrites the Socratic question, compiles policy and selects Copilot evidence. The previous configuration (Nova Lite + P0 prompts) is one command away (§8).
 
 | | Nova Lite + P0 (previous) | **Nova Pro + P1 (deployed)** | Held-out evidence (62 cases, never used for tuning) |
