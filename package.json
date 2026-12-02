@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "next lint",
     "test:demo": "node --test tests/e2e/demo.cjs",
-    "gold:reports": "node tests/gold/free-reports/evaluate.cjs"
+    "gold:reports": "node tests/gold/free-reports/evaluate.cjs",
+    "bench:golden": "node evaluation/datasets/build-golden.mjs",
+    "bench:dry": "node --no-warnings evaluation/runner/run.mjs --dry-run --limit 3 --out work/dry.jsonl --overwrite",
+    "bench:score": "node evaluation/runner/score.mjs && node evaluation/runner/report-tables.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.670.0",

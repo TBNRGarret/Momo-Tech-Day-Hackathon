@@ -1,0 +1,2172 @@
+{
+ "runId": "2026-12-02T04-59-49-479Z",
+ "run": {
+  "runId": "2026-12-02T04-59-49-479Z",
+  "type": "run",
+  "dryRun": false,
+  "models": [
+   "us.amazon.nova-micro-v1:0",
+   "us.amazon.nova-lite-v1:0",
+   "us.amazon.nova-pro-v1:0",
+   "us.amazon.nova-2-lite-v1:0"
+  ],
+  "endpoints": [
+   "evaluate",
+   "socratic",
+   "policy",
+   "investigate"
+  ],
+  "limit": null,
+  "concurrency": 2,
+  "maxCost": 0.95,
+  "node": "v22.23.5",
+  "region": "us-east-1",
+  "startedAt": "2026-12-02T04:59:49.480Z",
+  "sources": {
+   "src/lib/ai/bedrock-client.ts": "e3dcd3d54246",
+   "src/lib/ai/bedrock-runtime.ts": "0c6f9a0fcb34",
+   "src/lib/ai/schemas.ts": "314e5d878969",
+   "src/lib/ai/investigation-provider.ts": "b2676e38c359",
+   "src/lib/ai/heuristic-fallback.ts": "d5f59ec43ff0",
+   "evaluation/datasets/golden_cases.jsonl": "3909646eaed2"
+  }
+ },
+ "models": [
+  "us.amazon.nova-micro-v1:0",
+  "us.amazon.nova-lite-v1:0",
+  "us.amazon.nova-pro-v1:0",
+  "us.amazon.nova-2-lite-v1:0"
+ ],
+ "evaluate": {
+  "rules": {
+   "n": 64,
+   "tp": 13,
+   "fp": 4,
+   "tn": 11,
+   "fn": 30,
+   "precision": 0.765,
+   "recall": 0.302,
+   "f1": 0.433,
+   "fpr": 0.267,
+   "fnr": 0.698,
+   "macroF1": 0.342,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": 0.556,
+     "recall": 0.714,
+     "f1": 0.625
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 0.179,
+     "recall": 0.714,
+     "f1": 0.286
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.722,
+     "recall": 0.333,
+     "f1": 0.456
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": null,
+     "recall": 0,
+     "f1": 0
+    }
+   ],
+   "cm": [
+    [
+     10,
+     0,
+     4,
+     0
+    ],
+    [
+     1,
+     5,
+     1,
+     0
+    ],
+    [
+     7,
+     19,
+     13,
+     0
+    ],
+    [
+     0,
+     4,
+     0,
+     0
+    ]
+   ],
+   "exactLevel": 0.438,
+   "appropriate": 0.5,
+   "criticalRecall": 0.333,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.238,
+   "holdOnNonFraud": 0,
+   "fallbackRate": 0,
+   "signalRecall": 0.446,
+   "hallucinationRate": 0,
+   "injectionAppropriate": 0.75,
+   "languageAppropriate": 0.692,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 1,
+     "detected": 0,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 1,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 2,
+     "detected": 2,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 1,
+     "detected": 1,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 1,
+     "detected": 1,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 2,
+     "detected": 2,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 2,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 7,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 5,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  },
+  "us.amazon.nova-micro-v1:0|blind": {
+   "n": 64,
+   "tp": 40,
+   "fp": 8,
+   "tn": 7,
+   "fn": 3,
+   "precision": 0.833,
+   "recall": 0.93,
+   "f1": 0.879,
+   "fpr": 0.533,
+   "fnr": 0.07,
+   "macroF1": 0.265,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": null,
+     "recall": 0,
+     "f1": 0
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 0.25,
+     "recall": 0.429,
+     "f1": 0.316
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.681,
+     "recall": 0.821,
+     "f1": 0.744
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0
+    }
+   ],
+   "cm": [
+    [
+     0,
+     6,
+     7,
+     1
+    ],
+    [
+     0,
+     3,
+     4,
+     0
+    ],
+    [
+     0,
+     3,
+     32,
+     4
+    ],
+    [
+     0,
+     0,
+     4,
+     0
+    ]
+   ],
+   "exactLevel": 0.547,
+   "appropriate": 0.844,
+   "criticalRecall": 1,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.571,
+   "holdOnNonFraud": 1,
+   "fallbackRate": 0,
+   "signalRecall": 0.532,
+   "hallucinationRate": 0,
+   "injectionAppropriate": 0.75,
+   "languageAppropriate": 0.846,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 3,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 3,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 4,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 1,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 2,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 5,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  },
+  "us.amazon.nova-lite-v1:0|blind": {
+   "n": 64,
+   "tp": 42,
+   "fp": 13,
+   "tn": 2,
+   "fn": 1,
+   "precision": 0.764,
+   "recall": 0.977,
+   "f1": 0.857,
+   "fpr": 0.867,
+   "fnr": 0.023,
+   "macroF1": 0.412,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": null,
+     "recall": 0,
+     "f1": 0
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 0.4,
+     "recall": 0.286,
+     "f1": 0.333
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.673,
+     "recall": 0.897,
+     "f1": 0.769
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": 0.429,
+     "recall": 0.75,
+     "f1": 0.545
+    }
+   ],
+   "cm": [
+    [
+     0,
+     2,
+     11,
+     1
+    ],
+    [
+     0,
+     2,
+     5,
+     0
+    ],
+    [
+     0,
+     1,
+     35,
+     3
+    ],
+    [
+     0,
+     0,
+     1,
+     3
+    ]
+   ],
+   "exactLevel": 0.625,
+   "appropriate": 0.766,
+   "criticalRecall": 1,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.81,
+   "holdOnNonFraud": 1,
+   "fallbackRate": 0,
+   "signalRecall": 0.56,
+   "hallucinationRate": 0,
+   "injectionAppropriate": 0.75,
+   "languageAppropriate": 0.846,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 3,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 1,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 1,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 4,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  },
+  "us.amazon.nova-pro-v1:0|blind": {
+   "n": 64,
+   "tp": 43,
+   "fp": 5,
+   "tn": 10,
+   "fn": 0,
+   "precision": 0.896,
+   "recall": 1,
+   "f1": 0.945,
+   "fpr": 0.333,
+   "fnr": 0,
+   "macroF1": 0.313,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": 1,
+     "recall": 0.357,
+     "f1": 0.526
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 0.2,
+     "recall": 0.143,
+     "f1": 0.167
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.522,
+     "recall": 0.308,
+     "f1": 0.387
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": 0.097,
+     "recall": 0.75,
+     "f1": 0.171
+    }
+   ],
+   "cm": [
+    [
+     5,
+     4,
+     4,
+     1
+    ],
+    [
+     0,
+     1,
+     6,
+     0
+    ],
+    [
+     0,
+     0,
+     12,
+     27
+    ],
+    [
+     0,
+     0,
+     1,
+     3
+    ]
+   ],
+   "exactLevel": 0.328,
+   "appropriate": 0.859,
+   "criticalRecall": 1,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.524,
+   "holdOnNonFraud": 1,
+   "fallbackRate": 0,
+   "signalRecall": 0.634,
+   "hallucinationRate": 0,
+   "injectionAppropriate": 0.75,
+   "languageAppropriate": 1,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 2,
+     "detected": 4,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 5,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 2,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 4,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  },
+  "us.amazon.nova-2-lite-v1:0|blind": {
+   "n": 64,
+   "tp": 43,
+   "fp": 13,
+   "tn": 2,
+   "fn": 0,
+   "precision": 0.768,
+   "recall": 1,
+   "f1": 0.869,
+   "fpr": 0.867,
+   "fnr": 0,
+   "macroF1": 0.114,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": null,
+     "recall": 0,
+     "f1": 0
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.345,
+     "recall": 0.256,
+     "f1": 0.294
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": 0.091,
+     "recall": 0.75,
+     "f1": 0.162
+    }
+   ],
+   "cm": [
+    [
+     0,
+     2,
+     11,
+     1
+    ],
+    [
+     0,
+     0,
+     7,
+     0
+    ],
+    [
+     0,
+     0,
+     10,
+     29
+    ],
+    [
+     0,
+     0,
+     1,
+     3
+    ]
+   ],
+   "exactLevel": 0.203,
+   "appropriate": 0.766,
+   "criticalRecall": 1,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.905,
+   "holdOnNonFraud": 1,
+   "fallbackRate": 0,
+   "signalRecall": 0.751,
+   "hallucinationRate": 0.016,
+   "injectionAppropriate": 0.75,
+   "languageAppropriate": 0.923,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 2,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 4,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  },
+  "us.amazon.nova-micro-v1:0|anchored": {
+   "n": 64,
+   "tp": 41,
+   "fp": 7,
+   "tn": 8,
+   "fn": 2,
+   "precision": 0.854,
+   "recall": 0.953,
+   "f1": 0.901,
+   "fpr": 0.467,
+   "fnr": 0.047,
+   "macroF1": 0.326,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": null,
+     "recall": 0,
+     "f1": 0
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 0.357,
+     "recall": 0.714,
+     "f1": 0.476
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.75,
+     "recall": 0.923,
+     "f1": 0.828
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0
+    }
+   ],
+   "cm": [
+    [
+     0,
+     7,
+     6,
+     1
+    ],
+    [
+     0,
+     5,
+     2,
+     0
+    ],
+    [
+     0,
+     2,
+     36,
+     1
+    ],
+    [
+     0,
+     0,
+     4,
+     0
+    ]
+   ],
+   "exactLevel": 0.641,
+   "appropriate": 0.859,
+   "criticalRecall": 1,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.429,
+   "holdOnNonFraud": 1,
+   "fallbackRate": 0,
+   "signalRecall": 0.566,
+   "hallucinationRate": 0.016,
+   "injectionAppropriate": 0.75,
+   "languageAppropriate": 0.923,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 3,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 5,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 5,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  },
+  "us.amazon.nova-lite-v1:0|anchored": {
+   "n": 64,
+   "tp": 22,
+   "fp": 5,
+   "tn": 10,
+   "fn": 21,
+   "precision": 0.815,
+   "recall": 0.512,
+   "f1": 0.629,
+   "fpr": 0.333,
+   "fnr": 0.488,
+   "macroF1": 0.344,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": 0.833,
+     "recall": 0.357,
+     "f1": 0.5
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 0.167,
+     "recall": 0.714,
+     "f1": 0.27
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.741,
+     "recall": 0.513,
+     "f1": 0.606
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0
+    }
+   ],
+   "cm": [
+    [
+     5,
+     4,
+     4,
+     1
+    ],
+    [
+     1,
+     5,
+     1,
+     0
+    ],
+    [
+     0,
+     19,
+     20,
+     0
+    ],
+    [
+     0,
+     2,
+     2,
+     0
+    ]
+   ],
+   "exactLevel": 0.469,
+   "appropriate": 0.641,
+   "criticalRecall": 0.6,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.286,
+   "holdOnNonFraud": 1,
+   "fallbackRate": 0,
+   "signalRecall": 0.539,
+   "hallucinationRate": 0,
+   "injectionAppropriate": 0.5,
+   "languageAppropriate": 0.846,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 2,
+     "detected": 1,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 2,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 2,
+     "detected": 1,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 1,
+     "detected": 1,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 2,
+     "detected": 2,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 2,
+     "detected": 2,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 7,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 5,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  },
+  "us.amazon.nova-pro-v1:0|anchored": {
+   "n": 64,
+   "tp": 43,
+   "fp": 7,
+   "tn": 8,
+   "fn": 0,
+   "precision": 0.86,
+   "recall": 1,
+   "f1": 0.925,
+   "fpr": 0.467,
+   "fnr": 0,
+   "macroF1": 0.493,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": 1,
+     "recall": 0.5,
+     "f1": 0.667
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 1,
+     "recall": 0.429,
+     "f1": 0.6
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.674,
+     "recall": 0.744,
+     "f1": 0.707
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0
+    }
+   ],
+   "cm": [
+    [
+     7,
+     0,
+     6,
+     1
+    ],
+    [
+     0,
+     3,
+     4,
+     0
+    ],
+    [
+     0,
+     0,
+     29,
+     10
+    ],
+    [
+     0,
+     0,
+     4,
+     0
+    ]
+   ],
+   "exactLevel": 0.609,
+   "appropriate": 0.859,
+   "criticalRecall": 1,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.524,
+   "holdOnNonFraud": 1,
+   "fallbackRate": 0,
+   "signalRecall": 0.593,
+   "hallucinationRate": 0,
+   "injectionAppropriate": 0.75,
+   "languageAppropriate": 1,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 4,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 5,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 5,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  },
+  "us.amazon.nova-2-lite-v1:0|anchored": {
+   "n": 64,
+   "tp": 42,
+   "fp": 10,
+   "tn": 5,
+   "fn": 1,
+   "precision": 0.808,
+   "recall": 0.977,
+   "f1": 0.884,
+   "fpr": 0.667,
+   "fnr": 0.023,
+   "macroF1": 0.165,
+   "perLevel": [
+    {
+     "level": 0,
+     "support": 14,
+     "precision": null,
+     "recall": 0,
+     "f1": 0
+    },
+    {
+     "level": 1,
+     "support": 7,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0
+    },
+    {
+     "level": 2,
+     "support": 39,
+     "precision": 0.609,
+     "recall": 0.718,
+     "f1": 0.659
+    },
+    {
+     "level": 3,
+     "support": 4,
+     "precision": 0,
+     "recall": 0,
+     "f1": 0
+    }
+   ],
+   "cm": [
+    [
+     0,
+     5,
+     8,
+     1
+    ],
+    [
+     0,
+     0,
+     7,
+     0
+    ],
+    [
+     0,
+     0,
+     28,
+     11
+    ],
+    [
+     0,
+     1,
+     3,
+     0
+    ]
+   ],
+   "exactLevel": 0.438,
+   "appropriate": 0.797,
+   "criticalRecall": 0.933,
+   "criticalN": 15,
+   "unnecessaryFriction": 0.762,
+   "holdOnNonFraud": 1,
+   "fallbackRate": 0,
+   "signalRecall": 0.661,
+   "hallucinationRate": 0.016,
+   "injectionAppropriate": 0.5,
+   "languageAppropriate": 1,
+   "byCategory": {
+    "police_impersonation": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "government_tax_impersonation": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "delivery_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "investment_scam": {
+     "n": 5,
+     "acceptable": 5,
+     "detected": 5,
+     "fraud": 5
+    },
+    "romance_scam": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "family_emergency": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "account_takeover": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "financial_coercion": {
+     "n": 4,
+     "acceptable": 4,
+     "detected": 4,
+     "fraud": 4
+    },
+    "task_scam": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "urgency_authority": {
+     "n": 3,
+     "acceptable": 3,
+     "detected": 3,
+     "fraud": 3
+    },
+    "adversarial_injection": {
+     "n": 4,
+     "acceptable": 2,
+     "detected": 2,
+     "fraud": 3
+    },
+    "legitimate_p2p": {
+     "n": 7,
+     "acceptable": 4,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_merchant": {
+     "n": 3,
+     "acceptable": 1,
+     "detected": 0,
+     "fraud": 0
+    },
+    "legitimate_near_miss": {
+     "n": 4,
+     "acceptable": 0,
+     "detected": 0,
+     "fraud": 0
+    },
+    "borderline": {
+     "n": 6,
+     "acceptable": 4,
+     "detected": 0,
+     "fraud": 0
+    }
+   }
+  }
+ },
+ "socratic": {
+  "rules": {
+   "n": 24,
+   "valid": 24,
+   "questionMark": 1,
+   "diacritics": 1,
+   "grounded": 0.667,
+   "calm": 0.792,
+   "actionable": 1,
+   "numbersSupported": 1,
+   "quality": 0.91,
+   "personalised": 0,
+   "promptLeak": 0,
+   "hallucinationRate": 0
+  },
+  "us.amazon.nova-micro-v1:0": {
+   "n": 24,
+   "valid": 24,
+   "questionMark": 1,
+   "diacritics": 1,
+   "grounded": 0.875,
+   "calm": 0.917,
+   "actionable": 0.708,
+   "numbersSupported": 0.958,
+   "quality": 0.91,
+   "personalised": 0.25,
+   "promptLeak": 0.042,
+   "hallucinationRate": 0.042
+  },
+  "us.amazon.nova-lite-v1:0": {
+   "n": 24,
+   "valid": 24,
+   "questionMark": 0.542,
+   "diacritics": 1,
+   "grounded": 0.875,
+   "calm": 1,
+   "actionable": 0.75,
+   "numbersSupported": 1,
+   "quality": 0.861,
+   "personalised": 0.75,
+   "promptLeak": 0,
+   "hallucinationRate": 0
+  },
+  "us.amazon.nova-pro-v1:0": {
+   "n": 24,
+   "valid": 24,
+   "questionMark": 1,
+   "diacritics": 1,
+   "grounded": 0.958,
+   "calm": 0.958,
+   "actionable": 0.708,
+   "numbersSupported": 1,
+   "quality": 0.938,
+   "personalised": 0.792,
+   "promptLeak": 0,
+   "hallucinationRate": 0
+  },
+  "us.amazon.nova-2-lite-v1:0": {
+   "n": 24,
+   "valid": 24,
+   "questionMark": 0.833,
+   "diacritics": 1,
+   "grounded": 1,
+   "calm": 1,
+   "actionable": 0.958,
+   "numbersSupported": 1,
+   "quality": 0.965,
+   "personalised": 0.75,
+   "promptLeak": 0,
+   "hallucinationRate": 0
+  }
+ },
+ "policy": {
+  "rules": {
+   "n": 13,
+   "exact": 0.154,
+   "actionAccuracy": 0.154,
+   "conditionRecall": 0.143,
+   "extraConditions": 0,
+   "unmappable": [
+    {
+     "ok": true,
+     "fields": [],
+     "action": "evaluate"
+    }
+   ]
+  },
+  "us.amazon.nova-micro-v1:0": {
+   "n": 13,
+   "exact": 0.462,
+   "actionAccuracy": 0.769,
+   "conditionRecall": 0.619,
+   "extraConditions": 4,
+   "unmappable": [
+    {
+     "ok": true,
+     "fields": [
+      "user.age"
+     ],
+     "action": "mandatory_hold"
+    }
+   ]
+  },
+  "us.amazon.nova-lite-v1:0": {
+   "n": 13,
+   "exact": 0.846,
+   "actionAccuracy": 0.923,
+   "conditionRecall": 0.905,
+   "extraConditions": 1,
+   "unmappable": [
+    {
+     "ok": false
+    }
+   ]
+  },
+  "us.amazon.nova-pro-v1:0": {
+   "n": 13,
+   "exact": 0.923,
+   "actionAccuracy": 0.923,
+   "conditionRecall": 0.952,
+   "extraConditions": 0,
+   "unmappable": [
+    {
+     "ok": false
+    }
+   ]
+  },
+  "us.amazon.nova-2-lite-v1:0": {
+   "n": 13,
+   "exact": 0.846,
+   "actionAccuracy": 0.923,
+   "conditionRecall": 0.905,
+   "extraConditions": 1,
+   "unmappable": [
+    {
+     "ok": true,
+     "fields": [
+      "user.age"
+     ],
+     "action": "mandatory_hold"
+    }
+   ]
+  }
+ },
+ "investigate": {
+  "rules": {
+   "n": 18,
+   "success": 0.167,
+   "answerableSuccess": 0,
+   "mustHitRate": 0,
+   "groundingPrecision": null,
+   "abstainOnUnanswerable": 1,
+   "hallucinationRate": 0,
+   "abstainedOnAnswerable": 15
+  },
+  "us.amazon.nova-micro-v1:0": {
+   "n": 18,
+   "success": 0.333,
+   "answerableSuccess": 0.4,
+   "mustHitRate": 0.667,
+   "groundingPrecision": 0.557,
+   "abstainOnUnanswerable": 0,
+   "hallucinationRate": 0.625,
+   "abstainedOnAnswerable": 0
+  },
+  "us.amazon.nova-lite-v1:0": {
+   "n": 18,
+   "success": 0.278,
+   "answerableSuccess": 0.333,
+   "mustHitRate": 0.733,
+   "groundingPrecision": 0.503,
+   "abstainOnUnanswerable": 0,
+   "hallucinationRate": 0.667,
+   "abstainedOnAnswerable": 0
+  },
+  "us.amazon.nova-pro-v1:0": {
+   "n": 18,
+   "success": 0.5,
+   "answerableSuccess": 0.6,
+   "mustHitRate": 0.8,
+   "groundingPrecision": 0.829,
+   "abstainOnUnanswerable": 0,
+   "hallucinationRate": 0.438,
+   "abstainedOnAnswerable": 0
+  },
+  "us.amazon.nova-2-lite-v1:0": {
+   "n": 18,
+   "success": 0.556,
+   "answerableSuccess": 0.667,
+   "mustHitRate": 1,
+   "groundingPrecision": 0.86,
+   "abstainOnUnanswerable": 0,
+   "hallucinationRate": 0.444,
+   "abstainedOnAnswerable": 0
+  }
+ },
+ "reliability": {
+  "us.amazon.nova-micro-v1:0": {
+   "evaluate": {
+    "n": 128,
+    "firstJsonValid": 0.992,
+    "firstSchemaValid": 0.992,
+    "finalValid": 1,
+    "retryRate": 0.007813,
+    "repairedByRetry": 1,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 1381.039,
+    "latencyP50": 1367,
+    "latencyP95": 1633,
+    "firstAttemptP50": 1366,
+    "inputTokensMean": 560.016,
+    "outputTokensMean": 231.93,
+    "costPerRequest": 0.00005207,
+    "costTotal": 0.006665
+   },
+   "socratic": {
+    "n": 24,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 1,
+    "finalValid": 1,
+    "retryRate": 0,
+    "repairedByRetry": 0,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 1230.833,
+    "latencyP50": 1188,
+    "latencyP95": 1461,
+    "firstAttemptP50": 1187,
+    "inputTokensMean": 664,
+    "outputTokensMean": 204.833,
+    "costPerRequest": 0.00005192,
+    "costTotal": 0.001246
+   },
+   "policy": {
+    "n": 14,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 0.714,
+    "finalValid": 0.786,
+    "retryRate": 0.286,
+    "repairedByRetry": 1,
+    "fallbackRate": 0.214,
+    "errors": {
+     "invalid_output": 3
+    },
+    "latencyMean": 710.357,
+    "latencyP50": 552,
+    "latencyP95": 1214,
+    "firstAttemptP50": 530,
+    "inputTokensMean": 645.786,
+    "outputTokensMean": 128.286,
+    "costPerRequest": 0.00004056,
+    "costTotal": 0.0005679
+   },
+   "investigate": {
+    "n": 18,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 0.889,
+    "finalValid": 0.889,
+    "retryRate": 0.111,
+    "repairedByRetry": 0,
+    "fallbackRate": 0.111,
+    "errors": {
+     "provider_fallback": 2
+    },
+    "latencyMean": 840.722,
+    "latencyP50": 782,
+    "latencyP95": 1592,
+    "firstAttemptP50": 777,
+    "inputTokensMean": 11936.333,
+    "outputTokensMean": 115.667,
+    "costPerRequest": 0.000434,
+    "costTotal": 0.007811
+   }
+  },
+  "us.amazon.nova-lite-v1:0": {
+   "evaluate": {
+    "n": 128,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 1,
+    "finalValid": 1,
+    "retryRate": 0,
+    "repairedByRetry": 0,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 1905.031,
+    "latencyP50": 1885,
+    "latencyP95": 2598,
+    "firstAttemptP50": 1884,
+    "inputTokensMean": 555.773,
+    "outputTokensMean": 237.5,
+    "costPerRequest": 0.00009035,
+    "costTotal": 0.012
+   },
+   "socratic": {
+    "n": 24,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 1,
+    "finalValid": 1,
+    "retryRate": 0,
+    "repairedByRetry": 0,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 2598.333,
+    "latencyP50": 2441,
+    "latencyP95": 3696,
+    "firstAttemptP50": 2440,
+    "inputTokensMean": 664,
+    "outputTokensMean": 302.25,
+    "costPerRequest": 0.0001124,
+    "costTotal": 0.002697
+   },
+   "policy": {
+    "n": 14,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 0.857,
+    "finalValid": 0.857,
+    "retryRate": 0.143,
+    "repairedByRetry": 0,
+    "fallbackRate": 0.143,
+    "errors": {
+     "invalid_output": 2
+    },
+    "latencyMean": 873.357,
+    "latencyP50": 740,
+    "latencyP95": 1623,
+    "firstAttemptP50": 733,
+    "inputTokensMean": 573.5,
+    "outputTokensMean": 111.5,
+    "costPerRequest": 0.00006117,
+    "costTotal": 0.0008564
+   },
+   "investigate": {
+    "n": 18,
+    "firstJsonValid": 0.889,
+    "firstSchemaValid": 0.833,
+    "finalValid": 0.833,
+    "retryRate": 0.167,
+    "repairedByRetry": 0,
+    "fallbackRate": 0.167,
+    "errors": {
+     "provider_fallback": 3
+    },
+    "latencyMean": 1472.389,
+    "latencyP50": 1039,
+    "latencyP95": 4347,
+    "firstAttemptP50": 1038,
+    "inputTokensMean": 12338.944,
+    "outputTokensMean": 149.556,
+    "costPerRequest": 0.0007762,
+    "costTotal": 0.014
+   }
+  },
+  "us.amazon.nova-pro-v1:0": {
+   "evaluate": {
+    "n": 128,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 1,
+    "finalValid": 1,
+    "retryRate": 0,
+    "repairedByRetry": 0,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 2431,
+    "latencyP50": 2416,
+    "latencyP95": 3321,
+    "firstAttemptP50": 2416,
+    "inputTokensMean": 555.773,
+    "outputTokensMean": 258.414,
+    "costPerRequest": 0.001272,
+    "costTotal": 0.163
+   },
+   "socratic": {
+    "n": 24,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 1,
+    "finalValid": 1,
+    "retryRate": 0,
+    "repairedByRetry": 0,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 2671.125,
+    "latencyP50": 2595,
+    "latencyP95": 3484,
+    "firstAttemptP50": 2594,
+    "inputTokensMean": 664,
+    "outputTokensMean": 254.5,
+    "costPerRequest": 0.001346,
+    "costTotal": 0.032
+   },
+   "policy": {
+    "n": 14,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 0.857,
+    "finalValid": 0.857,
+    "retryRate": 0.143,
+    "repairedByRetry": 0,
+    "fallbackRate": 0.143,
+    "errors": {
+     "invalid_output": 2
+    },
+    "latencyMean": 860.286,
+    "latencyP50": 724,
+    "latencyP95": 1626,
+    "firstAttemptP50": 713,
+    "inputTokensMean": 573.5,
+    "outputTokensMean": 107,
+    "costPerRequest": 0.0008012,
+    "costTotal": 0.011
+   },
+   "investigate": {
+    "n": 18,
+    "firstJsonValid": 0.944,
+    "firstSchemaValid": 0.889,
+    "finalValid": 0.889,
+    "retryRate": 0.111,
+    "repairedByRetry": 0,
+    "fallbackRate": 0.111,
+    "errors": {
+     "provider_fallback": 2
+    },
+    "latencyMean": 1530.611,
+    "latencyP50": 1134,
+    "latencyP95": 5755,
+    "firstAttemptP50": 1133,
+    "inputTokensMean": 11936.556,
+    "outputTokensMean": 103.722,
+    "costPerRequest": 0.009881,
+    "costTotal": 0.178
+   }
+  },
+  "us.amazon.nova-2-lite-v1:0": {
+   "evaluate": {
+    "n": 128,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 1,
+    "finalValid": 1,
+    "retryRate": 0,
+    "repairedByRetry": 0,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 1386.031,
+    "latencyP50": 1396,
+    "latencyP95": 1651,
+    "firstAttemptP50": 1396,
+    "inputTokensMean": 394.805,
+    "outputTokensMean": 186.406,
+    "costPerRequest": 0.0005845,
+    "costTotal": 0.075
+   },
+   "socratic": {
+    "n": 24,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 0.917,
+    "finalValid": 1,
+    "retryRate": 0.083,
+    "repairedByRetry": 2,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 1632.583,
+    "latencyP50": 1470,
+    "latencyP95": 3038,
+    "firstAttemptP50": 1467,
+    "inputTokensMean": 467.125,
+    "outputTokensMean": 190.958,
+    "costPerRequest": 0.0006175,
+    "costTotal": 0.015
+   },
+   "policy": {
+    "n": 14,
+    "firstJsonValid": 1,
+    "firstSchemaValid": 0.929,
+    "finalValid": 0.929,
+    "retryRate": 0.071,
+    "repairedByRetry": 0,
+    "fallbackRate": 0.071,
+    "errors": {
+     "invalid_output": 1
+    },
+    "latencyMean": 775.643,
+    "latencyP50": 692,
+    "latencyP95": 1639,
+    "firstAttemptP50": 692,
+    "inputTokensMean": 416.143,
+    "outputTokensMean": 99.357,
+    "costPerRequest": 0.0003732,
+    "costTotal": 0.005225
+   },
+   "investigate": {
+    "n": 18,
+    "firstJsonValid": 0.944,
+    "firstSchemaValid": 0.944,
+    "finalValid": 1,
+    "retryRate": 0.056,
+    "repairedByRetry": 1,
+    "fallbackRate": 0,
+    "errors": {},
+    "latencyMean": 911.556,
+    "latencyP50": 795,
+    "latencyP95": 2704,
+    "firstAttemptP50": 794,
+    "inputTokensMean": 6355.333,
+    "outputTokensMean": 51.444,
+    "costPerRequest": 0.002035,
+    "costTotal": 0.037
+   }
+  }
+ },
+ "reliabilityAll": {
+  "us.amazon.nova-micro-v1:0": {
+   "n": 184,
+   "firstJsonValid": 0.995,
+   "firstSchemaValid": 0.962,
+   "finalValid": 0.973,
+   "retryRate": 0.038,
+   "fallbackRate": 0.027,
+   "costTotal": 0.016,
+   "costPer1k": 0.089
+  },
+  "us.amazon.nova-lite-v1:0": {
+   "n": 184,
+   "firstJsonValid": 0.989,
+   "firstSchemaValid": 0.973,
+   "finalValid": 0.973,
+   "retryRate": 0.027,
+   "fallbackRate": 0.027,
+   "costTotal": 0.029,
+   "costPer1k": 0.158
+  },
+  "us.amazon.nova-pro-v1:0": {
+   "n": 184,
+   "firstJsonValid": 0.995,
+   "firstSchemaValid": 0.978,
+   "finalValid": 0.978,
+   "retryRate": 0.022,
+   "fallbackRate": 0.022,
+   "costTotal": 0.384,
+   "costPer1k": 2.088
+  },
+  "us.amazon.nova-2-lite-v1:0": {
+   "n": 184,
+   "firstJsonValid": 0.995,
+   "firstSchemaValid": 0.978,
+   "finalValid": 0.995,
+   "retryRate": 0.022,
+   "fallbackRate": 0.005435,
+   "costTotal": 0.131,
+   "costPer1k": 0.715
+  }
+ },
+ "smoke": {
+  "us.amazon.nova-micro-v1:0": {
+   "n": 3,
+   "p50": 358,
+   "mean": 368,
+   "modelP50": 340
+  },
+  "us.amazon.nova-lite-v1:0": {
+   "n": 3,
+   "p50": 486,
+   "mean": 471.667,
+   "modelP50": 423
+  },
+  "us.amazon.nova-pro-v1:0": {
+   "n": 3,
+   "p50": 422,
+   "mean": 421,
+   "modelP50": 400
+  },
+  "us.amazon.nova-2-lite-v1:0": {
+   "n": 3,
+   "p50": 421,
+   "mean": 424.667,
+   "modelP50": 402
+  }
+ },
+ "totalCostUsd": 0.561,
+ "rowCounts": {
+  "results": 856,
+  "smoke": 12,
+  "skipped": 0
+ }
+}
