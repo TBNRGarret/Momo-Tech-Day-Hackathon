@@ -45,6 +45,8 @@ export function bedrockConfig() {
     timeoutMs: positive(process.env.BEDROCK_TIMEOUT_MS, 8000),
     dailyTokenBudget: positive(process.env.BEDROCK_DAILY_TOKEN_BUDGET, 500_000),
     hourlyTokenBudget: positive(process.env.BEDROCK_HOURLY_TOKEN_BUDGET, 100_000),
+    // Optional USD cap per UTC day, computed from the configured prices. Unset = no cost cap.
+    dailyCostBudgetUsd: positive(process.env.BEDROCK_DAILY_COST_BUDGET_USD, Infinity),
     maxConcurrency: positive(process.env.BEDROCK_MAX_CONCURRENCY, 3),
     queueWaitMs: positive(process.env.BEDROCK_QUEUE_WAIT_MS, 2000),
     usageFile: process.env.BEDROCK_USAGE_FILE?.trim() || undefined,
@@ -213,7 +215,7 @@ export async function converseJson<T>(options: ConverseJsonOptions<T>): Promise<
   if (Date.now() < circuitOpenUntil) throw new BedrockCallError("circuit_open", "Bedrock paused after an authentication error.");
   const overBudget = () => {
     rollUsage();
-    return usage.tokensDay >= cfg.dailyTokenBudget || usage.tokensHour >= cfg.hourlyTokenBudget;
+    return usage.tokensDay >= cfg.dailyTokenBudget || usage.tokensHour >= cfg.hourlyTokenBudget || usage.costUsd >= cfg.dailyCostBudgetUsd;
   };
   const budgetError = (attempt: number) => {
     logEvent("bedrock.converse", { ...base, attempt, outcome: "budget", tokensToday: usage.tokensDay, tokensThisHour: usage.tokensHour });

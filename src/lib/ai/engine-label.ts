@@ -3,8 +3,8 @@ import type { AIEngineInfo } from "../../types/index.ts";
 /** Human-readable name for a Bedrock model or inference-profile ID. Client-safe (no SDK imports). */
 export function modelLabel(modelId?: string) {
   if (!modelId) return "Amazon Bedrock";
-  const nova = modelId.match(/amazon\.nova-(micro|lite|pro|premier)/);
-  if (nova) return "Amazon Nova " + nova[1][0].toUpperCase() + nova[1].slice(1);
+  const nova = modelId.match(/amazon\.nova-(2-)?(micro|lite|pro|premier)/);
+  if (nova) return "Amazon Nova " + (nova[1] ? "2 " : "") + nova[2][0].toUpperCase() + nova[2].slice(1);
   return modelId;
 }
 

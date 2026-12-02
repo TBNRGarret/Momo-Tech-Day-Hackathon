@@ -24,7 +24,8 @@ export function GET() {
         modelId: cfg.modelId, region: cfg.region, callsToday: usage.calls, tokensToday: usage.tokens,
         tokensThisHour: usage.tokensThisHour, estCostTodayUsd: Number(usage.costUsd.toFixed(6)),
         inFlight: usage.inFlight, circuitOpen: usage.circuitOpen,
-        budgets: { daily: cfg.dailyTokenBudget, hourly: cfg.hourlyTokenBudget, maxConcurrency: cfg.maxConcurrency },
+        budgets: { daily: cfg.dailyTokenBudget, hourly: cfg.hourlyTokenBudget, maxConcurrency: cfg.maxConcurrency,
+          ...(Number.isFinite(cfg.dailyCostBudgetUsd) ? { dailyCostUsd: cfg.dailyCostBudgetUsd } : {}) },
       } : {}),
     },
   }, { headers: { "Cache-Control": "no-store" } });

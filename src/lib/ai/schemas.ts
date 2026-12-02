@@ -157,7 +157,8 @@ export function validatePolicyAst(v: unknown): PolicyAst {
   const type = v.action.type as PolicyAction;
   const cooldown = v.action.cooldownMinutes;
   const action: PolicyAst["action"] = { type, level: POLICY_ACTIONS[type] as InterventionLevel };
-  if (cooldown !== undefined && cooldown !== null && cooldown !== 0) action.cooldownMinutes = int(cooldown, "action.cooldownMinutes", 1, 1440);
+  // An empty string means "no cooldown" (seen from Nova Micro); any other non-integer is still rejected.
+  if (cooldown !== undefined && cooldown !== null && cooldown !== 0 && cooldown !== "") action.cooldownMinutes = int(cooldown, "action.cooldownMinutes", 1, 1440);
   return { ruleName, conditions, action };
 }
 

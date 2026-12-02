@@ -234,3 +234,26 @@ test("Usage persistence: counters survive a restart; corrupt or missing files st
   runtime.resetBedrockStateForTests();
   assert.equal(runtime.bedrockUsageToday().tokens, 0);
 });
+
+test("Budgets: an optional daily USD cap stops calls once the estimated spend reaches it", async (t) => {
+  t.mock.method(console, "log", () => {});
+  process.env.BEDROCK_DAILY_COST_BUDGET_USD = "0.0005";
+  process.env.BEDROCK_PRICE_INPUT_PER_1K = "0.0008";
+  process.env.BEDROCK_PRICE_OUTPUT_PER_1K = "0.0032";
+  try {
+    const send = t.mock.method(BedrockRuntimeClient.prototype, "send", async () => reply('{"a":1}', { inputTokens: 500, outputTokens: 100, totalTokens: 600 }));
+    const call = () => runtime.converseJson({ task: "t", system: "s", user: "u", validate: (v) => v });
+    await call(); // 500 * 0.0008/1k + 100 * 0.0032/1k = $0.00072 >= $0.0005
+    await assert.rejects(call(), (e) => e.reason === "budget");
+    assert.equal(send.mock.callCount(), 1);
+  } finally {
+    for (const k of ["BEDROCK_DAILY_COST_BUDGET_USD", "BEDROCK_PRICE_INPUT_PER_1K", "BEDROCK_PRICE_OUTPUT_PER_1K"]) delete process.env[k];
+  }
+});
+
+test("Model labels cover Nova 1 and Nova 2 IDs", () => {
+  const { modelLabel } = require("../src/lib/ai/engine-label.ts");
+  assert.equal(modelLabel("us.amazon.nova-pro-v1:0"), "Amazon Nova Pro");
+  assert.equal(modelLabel("us.amazon.nova-lite-v1:0"), "Amazon Nova Lite");
+  assert.equal(modelLabel("us.amazon.nova-2-lite-v1:0"), "Amazon Nova 2 Lite");
+});
