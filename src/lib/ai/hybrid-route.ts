@@ -4,6 +4,7 @@
  *   host  (EC2): reject a bad secret, then run the existing Bedrock pipeline with per-source limits.
  */
 
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { logEvent, type FallbackReason } from "./bedrock-runtime.ts";
 import type { AICallOptions } from "./index.ts";
@@ -63,7 +64,7 @@ export async function handleStudioRoute<T>(req: Request, spec: StudioSpec<T>) {
   try {
     if (ctx.upstream) {
       const local = async (reason: FallbackReason) =>
-        NextResponse.json(await spec.run(input, { skipReason: reason }), { headers: noStore });
+        NextResponse.json(await spec.run(input, { skipReason: reason, requestId: randomUUID() }), { headers: noStore });
       if (!checkStudioLimit(ctx)) return local("rate_limited");
       const result = await forwardAI(ctx.upstream, spec.route, spec.forwardBody(input), ctx.client, STUDIO_UPSTREAM_TIMEOUT_MS);
       if (result.ok && result.status >= 200 && result.status < 300) {
@@ -75,7 +76,7 @@ export async function handleStudioRoute<T>(req: Request, spec: StudioSpec<T>) {
       return local(result.ok && result.status === 429 ? "rate_limited" : "upstream");
     }
 
-    const body = await spec.run(input, { allowModel: checkStudioLimit(ctx) }) as WithEngine;
+    const body = await spec.run(input, { allowModel: checkStudioLimit(ctx), requestId: ctx.requestId ?? randomUUID() }) as WithEngine;
     logEvent("api.request", {
       route: spec.route, source: ctx.source, requestId: ctx.requestId, outcome: "ok",
       engine: body.engine?.provider, fallbackReason: (body.engine as { fallbackReason?: string } | undefined)?.fallbackReason,

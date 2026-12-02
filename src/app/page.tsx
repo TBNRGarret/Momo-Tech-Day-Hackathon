@@ -120,9 +120,9 @@ function ScenarioStudio({ currentPreset, onSelect }: { currentPreset: ScenarioPr
   const handlePolicyApplied = (compiledRule: string) => {
     setPolicyCode(compiledRule);
     alert(
-      "✓ CHÍNH SÁCH MỚI TRONG BẢN MÔ PHỎNG:\n\n" +
+      "ĐỀ XUẤT QUY TẮC (chưa áp dụng):\n\n" +
         compiledRule +
-        "\n\nQuy tắc đã xuất hiện trong bảng chính sách mô phỏng."
+        "\n\nQuy tắc chỉ là đề xuất trong bản mô phỏng; chính sách đang chạy không thay đổi cho đến khi chuyên viên duyệt."
     );
   };
 

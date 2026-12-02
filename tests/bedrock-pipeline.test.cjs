@@ -103,7 +103,10 @@ test("Studio evaluate falls back to the heuristic when the model output is out o
   const evaluation = await AIProvider.evaluateCoercionRisk(PRESET_SCENARIOS.job.payload);
   assert.equal(evaluation.level, 2);
   assert.equal(evaluation.score, 74);
-  assert.deepEqual(evaluation.engine, { provider: "heuristic", fallbackReason: "invalid_output" });
+  assert.deepEqual(evaluation.engine, {
+    provider: "heuristic", fallbackReason: "invalid_output",
+    escalation: { ruleLevel: 2, finalLevel: 2, escalated: false, reason: "flag_off", signals: [] },
+  });
 });
 
 test("Studio socratic: Nova rewrites text but answer options stay deterministic", async (t) => {

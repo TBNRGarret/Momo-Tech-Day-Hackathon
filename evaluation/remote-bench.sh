@@ -21,4 +21,4 @@ sudo docker run --rm --network host --user 1000:1000 --read-only --tmpfs /tmp \
   --memory 512m --cpus 1 \
   -v "$BENCH_DIR":/app/bench -w /app/bench \
   -e AWS_REGION=us-east-1 -e NODE_NO_WARNINGS=1 \
-  "$IMAGE" node --experimental-strip-types evaluation/runner/run.mjs ${BENCH_ARGS:-}
+  "$IMAGE" node --experimental-strip-types "${BENCH_SCRIPT:-evaluation/runner/run.mjs}" ${BENCH_ARGS:-}

@@ -23,6 +23,18 @@ export interface AIEngineInfo {
   recommendedLevel?: InterventionLevel;
   /** Set by the Vercel front when the result came from the EC2 AI host. */
   via?: "ec2";
+  /** Outcome of the guarded AI-escalation layer (signal names only, never quoted text). */
+  escalation?: EscalationInfo;
+  /** The Socratic question is a precaution raised by the AI layer, not a rule-engine finding. */
+  precautionary?: boolean;
+}
+
+export interface EscalationInfo {
+  ruleLevel: InterventionLevel;
+  finalLevel: InterventionLevel;
+  escalated: boolean;
+  reason: string;
+  signals: string[];
 }
 
 export interface CoercionEvaluation {

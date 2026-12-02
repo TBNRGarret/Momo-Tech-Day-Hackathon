@@ -18,7 +18,9 @@ param(
   [string] $BenchArgs = "--overwrite",
   [string] $ResultFile = "evaluation/results/raw_results.jsonl",
   # Extra source trees for --configs, e.g. work/p0/src (a snapshot of the production prompts)
-  [string[]] $ExtraPaths = @()
+  [string[]] $ExtraPaths = @(),
+  # Runner script, e.g. evaluation/runner/run-escalation.mjs (guarded-escalation regression set)
+  [ValidatePattern('^evaluation/runner/[a-z0-9-]+\.mjs$')] [string] $Script = "evaluation/runner/run.mjs"
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -31,7 +33,7 @@ Remove-Item $bundle
 $m = [regex]::Match($BenchArgs, '--out\s+(\S+)')
 if ($m.Success) { $ResultFile = $m.Groups[1].Value }
 $ErrorActionPreference = "Continue"
-Get-Content -Raw (Join-Path $root "evaluation/remote-bench.sh") | ssh @ssh $target "tr -d '\r' > /tmp/remote-bench.sh; BENCH_ARGS='$BenchArgs' bash /tmp/remote-bench.sh"
+Get-Content -Raw (Join-Path $root "evaluation/remote-bench.sh") | ssh @ssh $target "tr -d '\r' > /tmp/remote-bench.sh; BENCH_SCRIPT='$Script' BENCH_ARGS='$BenchArgs' bash /tmp/remote-bench.sh"
 $code = $LASTEXITCODE
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force (Join-Path $root (Split-Path $ResultFile)) | Out-Null

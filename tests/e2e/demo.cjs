@@ -310,6 +310,21 @@ test("Studio vẫn hoàn thành ba ca khi dịch vụ đánh giá tạm ngừng"
   await button("Chuyển tiền đang tạm hoãn").waitFor();
 });
 
+test("Studio ca 4 giữ mức nhắc nhẹ của bộ luật khi dịch vụ đánh giá tạm ngừng", async () => {
+  await page.route("**/api/evaluate", route => route.fulfill({status:503, body:"Unavailable"}));
+  let asked = 0;
+  await page.route("**/api/socratic", route => { asked++; return route.continue(); });
+  await page.goto("/");
+  await button("4. Bạn quen qua mạng nhờ chuyển tiền vé").click();
+  await text("DAVID NGUYEN").waitFor();
+  await text("Lưu ý trước khi chuyển tiền").waitFor();
+  assert.equal(await text("Câu hỏi phòng ngừa trước khi chuyển").count(), 0);
+  assert.equal(await button("Tạm hoãn 15 phút").count(), 0);
+  assert.equal(asked, 0);
+  await button("Tôi đã kiểm tra & Tiếp tục").click();
+  await text("Đã xác nhận giao dịch mô phỏng.").waitFor();
+});
+
 test("Studio áp dụng mức 3 từ dịch vụ và giữ lệnh khi mở Benchmark", async () => {
   await page.route("**/api/evaluate", async route => {
     const response = await route.fetch();

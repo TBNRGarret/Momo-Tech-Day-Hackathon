@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { bedrockConfig, bedrockUsageToday } from "@/lib/ai/bedrock-runtime";
 import { upstreamSecret, upstreamTarget } from "@/lib/ai/upstream";
+import { escalationEnabled } from "@/lib/ai/decision-policy";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,8 @@ export function GET() {
       studio: upstream ? "forward" : cfg.enabled ? "bedrock" : "heuristic",
       copilot: upstream ? "forward" : process.env.RISK_OPS_PROVIDER || "bedrock",
       forwarding: { enabled: Boolean(upstream), ...(upstream ? { host: upstream.host } : {}) },
+      // The escalation decision runs where Bedrock runs; on the Vercel front this is not authoritative.
+      ...(!upstream ? { escalation: { enabled: escalationEnabled() } } : {}),
       ...(!upstream ? { inboundAuth: Boolean(upstreamSecret()) } : {}),
       ...(usage ? {
         modelId: cfg.modelId, region: cfg.region, callsToday: usage.calls, tokensToday: usage.tokens,

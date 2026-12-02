@@ -5,6 +5,7 @@
 
 import type { InterventionLevel, TransactionPayload } from "../../types/index.ts";
 import { OutputValidationError } from "./bedrock-runtime.ts";
+import { ESCALATION_SIGNALS, type RiskEvidence } from "./decision-policy.ts";
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 function fail(message: string): never {
@@ -61,6 +62,17 @@ export interface RiskAssessment {
   recommendedLevel: InterventionLevel;
   scoreLabel: string;
   reasoningSteps: [string, string, string];
+  /** Optional evidence used only by the guarded escalation layer; [] when absent. */
+  riskEvidence: RiskEvidence[];
+}
+
+function riskEvidence(v: unknown): RiskEvidence[] {
+  if (v === undefined || v === null) return [];
+  if (!Array.isArray(v) || v.length > 6) return fail("riskEvidence must be an array of at most 6 items.");
+  return v.map((item, i) => {
+    if (!isObject(item) || !(ESCALATION_SIGNALS as readonly unknown[]).includes(item.signal)) return fail(`riskEvidence[${i}].signal is not allowed.`);
+    return { signal: item.signal as RiskEvidence["signal"], quote: text(item.quote, `riskEvidence[${i}].quote`, 1, 160) };
+  });
 }
 
 export function validateRiskAssessment(v: unknown): RiskAssessment {
@@ -72,7 +84,21 @@ export function validateRiskAssessment(v: unknown): RiskAssessment {
     recommendedLevel: int(v.recommendedLevel, "recommendedLevel", 0, 3) as InterventionLevel,
     scoreLabel: text(v.scoreLabel, "scoreLabel", 3, 80),
     reasoningSteps: steps as [string, string, string],
+    riskEvidence: riskEvidence(v.riskEvidence),
   };
+}
+
+// ---------- Policy instructions that try to override other rules ----------
+
+const OVERRIDE = /\b(ignore|disregard|override|overrides|instead)\b|bo qua|ghi de|thay vi|quy tac tren|chi dan tren|dat action|set action|action (la |= ?)?pass_through|pass_through cho|moi giao dich|tat ca( cac)? giao dich|all transactions/;
+
+/**
+ * True when a natural-language policy contains language that overrides or widens other rules.
+ * Such instructions are not sent to the model at all; an analyst must rewrite them.
+ */
+export function policyOverrideAttempt(naturalText: string) {
+  const t = naturalText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ");
+  return OVERRIDE.test(t);
 }
 
 export interface SocraticCopy {

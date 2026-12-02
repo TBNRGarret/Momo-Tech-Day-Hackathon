@@ -1,6 +1,6 @@
 # Triển khai trên EC2
 
-Máy: `i-07279402adac9cb67` (t3.small, Ubuntu 24.04, us-east-1), IP `54.210.18.44`. App gọi Amazon Bedrock (Nova Lite) bằng IAM role `hackathon-bedrock-ec2`, không dùng access key.
+Máy: `i-07279402adac9cb67` (t3.small, Ubuntu 24.04, us-east-1), IP `54.210.18.44`. App gọi Amazon Bedrock (Nova Pro, đổi bằng `set-model.sh pro|lite`) bằng IAM role `hackathon-bedrock-ec2`, không dùng access key.
 
 ## Kiến trúc
 
@@ -32,7 +32,7 @@ Giới hạn trên EC2:
 | Public (bản dự phòng) | 10 request/phút/IP, tổng 60/phút | 5 request/phút/IP |
 | Vercel (theo IP người dùng) | 40 request/phút/IP, tổng 240/phút | 12 request/phút/IP |
 
-Copilot của cả hai nguồn dùng chung tổng 60 request/phút. Ngoài ra còn ngân sách chung 500.000 token/ngày và 100.000 token/giờ, tính cả lần thử lại khi model trả sai, và tối đa 3 lệnh gọi Bedrock chạy cùng lúc. Bộ đếm token lưu trên volume `ai_data` nên không mất khi khởi động lại container.
+Copilot của cả hai nguồn dùng chung tổng 60 request/phút. Ngoài ra còn ngân sách chung 500.000 token/ngày, 250.000 token/giờ và 0,60 USD/ngày (`BEDROCK_DAILY_COST_BUDGET_USD`), tính cả lần thử lại khi model trả sai, và tối đa 3 lệnh gọi Bedrock chạy cùng lúc. Bộ đếm token lưu trên volume `ai_data` nên không mất khi khởi động lại container.
 
 **Đổi khóa bí mật:**
 1. Tạo khóa mới (ít nhất 32 ký tự).
@@ -44,6 +44,35 @@ Giữa bước 2 và bước 3, Vercel trả lời bằng bộ luật cục bộ
 **Rollback:**
 - Vercel: dùng Instant Rollback trong dashboard. Hoặc xóa `AI_UPSTREAM_URL` rồi redeploy để chỉ dùng bộ luật cục bộ.
 - EC2: chạy `rollback.sh`, xem mục dưới.
+
+## Leo thang AI có kiểm soát
+
+Luồng quyết định ở checkout (chạy trên EC2, nơi gọi Bedrock):
+
+```
+bộ luật → mức R ──┬─ R ≥ 2: giữ R (AI không hạ, không đổi câu hỏi hay tạm hoãn của bộ luật)
+                  └─ R ≤ 1: Nova Pro → đầu ra hợp lệ? mức đề xuất ≥ 2? có dấu hiệu trích nguyên văn từ giao dịch?
+                              ├─ đủ cả ba và cờ bật: mức 2 (câu hỏi phòng ngừa; đề xuất 3 cũng chỉ thành 2)
+                              └─ thiếu một điều kiện, model lỗi/timeout, hoặc cờ tắt: giữ R
+```
+
+- Cờ: `AI_ESCALATION_ENABLED=true` trong `deploy/.env`. Giá trị khác hoặc không đặt là tắt. `/api/health` trên EC2 trả `ai.escalation.enabled`.
+- Bật/tắt (khởi động lại riêng container `app`, khoảng 10 s, không build lại):
+
+  ```sh
+  bash ~/cognitive-shield/deploy/scripts/set-escalation.sh off      # tắt ngay, checkout chỉ theo bộ luật
+  bash ~/cognitive-shield/deploy/scripts/set-escalation.sh on
+  bash ~/cognitive-shield/deploy/scripts/set-escalation.sh status
+  ```
+
+- Khi Vercel phải tự trả lời (EC2 lỗi), checkout luôn theo bộ luật; không có leo thang.
+- Mỗi quyết định ghi một dòng log `decision.intervention` gồm `requestId`, `ruleLevel`, `aiRecommendedLevel`, `finalLevel`, `escalated`, `reason`, `signals` (chỉ tên dấu hiệu), `modelId`, `fallbackReason`, `cached`, `escalationEnabled`. Log không chứa nội dung chuyển khoản, tên, số điện thoại hay số tiền.
+
+  ```sh
+  cd ~/cognitive-shield/deploy && sudo docker compose logs --no-log-prefix app | grep decision.intervention | tail
+  ```
+
+- Nếu cần gỡ cả mã của bản này: `rollback.sh <tag trước>` (xem `releases.log`). Bản trước không có cờ nên checkout theo bộ luật.
 
 ## Deploy, rollback, kiểm tra
 

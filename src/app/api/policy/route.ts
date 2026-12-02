@@ -15,8 +15,12 @@ export function POST(req: NextRequest) {
     failureMessage: "Lỗi biên dịch policy.",
     forwardBody: (naturalText) => ({ naturalText }),
     run: async (naturalText, options) => {
-      const { compiledCode, ast, engine } = await AIProvider.compileNaturalLanguagePolicy(naturalText, options);
-      return { compiledCode, ast, engine, compiledAt: new Date().toISOString(), status: "active" };
+      const { compiledCode, ast, engine, rejected } = await AIProvider.compileNaturalLanguagePolicy(naturalText, options);
+      // A compiled rule is only a proposal for analyst review; it never changes the active policy.
+      return {
+        compiledCode, ast, engine, compiledAt: new Date().toISOString(),
+        status: rejected ? "rejected" : "proposal", requiresReview: true,
+      };
     },
   });
 }

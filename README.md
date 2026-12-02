@@ -6,7 +6,7 @@
 
 ## 1. Trải nghiệm sản phẩm
 
-Mở `/risk-ops` để so sánh hai hồ sơ, thay đổi mốc giờ và hỏi Copilot. Mở `/` để thử cảnh báo trước khi chuyển tiền bằng một trong ba preset. Ở CASE-02, chọn 11:20, mở căn cứ của trình báo rồi bấm **Phê duyệt cảnh báo W201**. Mở lệnh 11:25 ở `/checkout` và đổi người nhận giữa W201 và W101. Chỉ W201 đã được phê duyệt mới hiện câu hỏi về nạp thêm tiền. Chọn **Dừng để kiểm tra** rồi quay về Risk Ops để xem kết quả. Quyết định và lựa chọn của người gửi được lưu trong phiên trình duyệt trên cùng địa chỉ demo. **Đặt lại phiên mô phỏng** để diễn lại. Ba preset tại `/` vẫn chạy độc lập.
+Mở `/risk-ops` để so sánh hai hồ sơ, thay đổi mốc giờ và hỏi Copilot. Mở `/` để thử cảnh báo trước khi chuyển tiền bằng một trong bốn preset (preset 4 cần Bedrock và cờ leo thang AI để hiện câu hỏi phòng ngừa; không có hai điều kiện này thì giữ mức nhắc nhẹ của bộ luật). Ở CASE-02, chọn 11:20, mở căn cứ của trình báo rồi bấm **Phê duyệt cảnh báo W201**. Mở lệnh 11:25 ở `/checkout` và đổi người nhận giữa W201 và W101. Chỉ W201 đã được phê duyệt mới hiện câu hỏi về nạp thêm tiền. Chọn **Dừng để kiểm tra** rồi quay về Risk Ops để xem kết quả. Quyết định và lựa chọn của người gửi được lưu trong phiên trình duyệt trên cùng địa chỉ demo. **Đặt lại phiên mô phỏng** để diễn lại. Ba preset tại `/` vẫn chạy độc lập.
 
 ## 2. Công nghệ sử dụng & Lõi AI
 
@@ -32,9 +32,11 @@ pnpm install
 ### 3.2. AWS Bedrock (Amazon Nova)
 Demo chính thức: https://momo-tech-day-hackathon.vercel.app. Bản dự phòng: https://54-210-18-44.sslip.io.
 
-Máy chủ Vercel chuyển tiếp bốn route AI (`/api/evaluate`, `/api/socratic`, `/api/policy`, `/api/investigate`) qua HTTPS tới EC2, kèm một khóa bí mật chỉ nằm ở phía máy chủ. EC2 gọi `us.amazon.nova-lite-v1:0` qua Converse API bằng IAM role của instance, không cần access key. Khi EC2 không phản hồi, Vercel trả lời bằng bộ luật cục bộ. Xem [deploy/EC2.md](deploy/EC2.md).
+Máy chủ Vercel chuyển tiếp bốn route AI (`/api/evaluate`, `/api/socratic`, `/api/policy`, `/api/investigate`) qua HTTPS tới EC2, kèm một khóa bí mật chỉ nằm ở phía máy chủ. EC2 gọi `us.amazon.nova-pro-v1:0` qua Converse API bằng IAM role của instance, không cần access key ([lý do chọn model](evaluation/MODEL_SELECTION.md)). Khi EC2 không phản hồi, Vercel trả lời bằng bộ luật cục bộ. Xem [deploy/EC2.md](deploy/EC2.md).
 
 - Bộ luật cục bộ quyết định mức can thiệp và các lựa chọn trả lời ở checkout. Nova viết lập luận, chấm điểm trong khoảng ứng với mức đó, viết lại câu hỏi phản tư, biên dịch chỉ thị chính sách thành AST JSON có danh sách trường cho phép, và chọn bằng chứng cho Copilot.
+- **Leo thang AI có kiểm soát** (`AI_ESCALATION_ENABLED=true`, mặc định tắt): khi bộ luật cho mức 0 hoặc 1, Nova chỉ được nâng lên mức 2 (câu hỏi phòng ngừa) nếu đầu ra hợp lệ và có ít nhất một dấu hiệu trích nguyên văn từ nội dung, tên người nhận hoặc thông tin ngân hàng. AI không bao giờ tạm hoãn (mức 3), không hạ mức của bộ luật và không thực hiện, hủy hay sửa giao dịch. Model lỗi, quá thời gian hoặc trả sai thì giữ nguyên mức của bộ luật. Preset 4 minh họa trường hợp này. Xem [src/lib/ai/decision-policy.ts](src/lib/ai/decision-policy.ts) và [báo cáo đánh giá](evaluation/HYBRID_DECISION_REPORT.md).
+- Chỉ thị chính sách chỉ tạo **quy tắc đề xuất** (`status: "proposal"`, cần chuyên viên duyệt) và không thay đổi chính sách đang chạy. Chỉ thị có lời yêu cầu bỏ qua hoặc ghi đè quy tắc khác bị từ chối trước khi gọi model.
 - Mọi đầu ra của model được kiểm tra theo schema và thử lại một lần nếu sai. Mỗi lần gọi có timeout, có ngân sách token theo ngày và có giới hạn tần suất. Khi có lỗi, hệ thống quay về bộ luật cục bộ, và giao diện ghi rõ nguồn phân tích.
 
 #### Copilot điều tra tại `/risk-ops`

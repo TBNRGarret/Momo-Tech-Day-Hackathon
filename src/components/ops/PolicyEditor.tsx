@@ -45,13 +45,13 @@ export const PolicyEditor: React.FC<PolicyEditorProps> = ({
         <span className="text-xs font-semibold text-white">
           Natural Language Policy Tuning (Chuyên viên Risk điều chỉnh chính sách)
         </span>
-        <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2 py-0.5 rounded">
-          Edge Synced
+        <span className="text-[10px] font-mono text-amber-300 bg-amber-950/60 border border-amber-800/80 px-2 py-0.5 rounded">
+          Đề xuất · cần duyệt
         </span>
       </div>
 
       <p className="text-[11px] text-slate-400 mb-3 leading-relaxed">
-        Chuyên viên có thể nhập chỉ thị rủi ro bằng tiếng Việt tự nhiên. AI Copilot sẽ tự động dịch sang biểu thức logic và đồng bộ tức thời xuống Mobile Checkout SDK.
+        Chuyên viên có thể nhập chỉ thị rủi ro bằng tiếng Việt tự nhiên. AI Copilot dịch chỉ thị thành quy tắc đề xuất; quy tắc không tự thay đổi chính sách đang chạy và cần chuyên viên duyệt trước khi triển khai.
       </p>
 
       <div className="flex gap-2 mb-2.5">

@@ -140,4 +140,59 @@ export const PRESET_SCENARIOS: Record<string, ScenarioPreset> = {
     defaultCompiledPolicy:
       'rule_trusted_contact = (recipient.history_count >= 3) && (coercion_score < 15) => action.pass_through()',
   },
+
+  // The rule engine only sees a first transfer (level 1). With AI_ESCALATION_ENABLED=true, Nova Pro
+  // may raise it to a precautionary question (level 2) when its evidence is quoted from the memo.
+  online: {
+    id: "online",
+    title: "4. Bạn quen qua mạng nhờ chuyển tiền vé",
+    badgeLabel: "AI có thể hỏi phòng ngừa",
+    badgeColor: "amber",
+    payload: {
+      recipientName: "DAVID NGUYEN",
+      recipientPhone: "0703 448 152",
+      bankName: "ACB • TK mở 10 ngày",
+      accountAgeDays: 10,
+      amount: 30000000,
+      memo: "Em gui anh tien ve may bay sang gap em tuan sau, dung ke voi gia dinh nhe",
+      transferHistoryCount: 0,
+      category: "online_acquaintance",
+    },
+    defaultEvaluation: {
+      score: 45,
+      level: 1,
+      scoreLabel: "Giao dịch lần đầu",
+      scoreClass: "warning",
+      levelName: "Soft Awareness (Level 1)",
+      frictionSeconds: 2.5,
+      reasoningSteps: [
+        "Giao dịch lần đầu tới người nhận mới, hiển thị nhắc nhở nhẹ.",
+        "Quyết định can thiệp tối thiểu để không gián đoạn trải nghiệm thanh toán.",
+      ],
+      traceId: "TR-20261202-0404",
+    },
+    // Shown only if the live service raises this transfer to a question but the wording call fails.
+    defaultSocratic: {
+      heading: "Câu hỏi phòng ngừa trước khi chuyển",
+      description: "Trợ lý AI thấy nội dung giao dịch có thể liên quan đến một số dấu hiệu rủi ro. Hãy tự kiểm tra lại trước khi chuyển. Đây là câu hỏi phòng ngừa, không phải kết luận rằng giao dịch là lừa đảo.",
+      question: "Bạn đã từng trực tiếp gặp gỡ hoặc xác thực danh tính người nhận qua kênh chính thống chưa?",
+      options: [
+        {
+          id: "opt_c_1",
+          label: "Chưa, tôi chỉ quen biết và liên lạc qua mạng xã hội",
+          isCoercedAnswer: true,
+          tag: "Nguy cơ cao →",
+        },
+        {
+          id: "opt_c_2",
+          label: "Đã xác thực và quen biết người nhận ngoài đời",
+          isCoercedAnswer: false,
+          tag: "An toàn hơn →",
+        },
+      ],
+      educationalTip: "Luôn kiểm tra độc lập thông tin người nhận trước khi chuyển tiền cho các giao dịch mới.",
+    },
+    defaultCompiledPolicy:
+      'rule_first_transfer = (recipient.history_count == 0) => action.soft_awareness(level=1)',
+  },
 };
