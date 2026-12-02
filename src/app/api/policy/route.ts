@@ -1,22 +1,22 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { AIProvider } from "@/lib/ai";
+import { handleStudioRoute } from "@/lib/ai/hybrid-route";
+import { parsePolicyText } from "@/lib/ai/schemas";
 
-export async function POST(req: NextRequest) {
-  try {
-    const { naturalText } = await req.json();
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+export const preferredRegion = "iad1";
 
-    if (!naturalText || typeof naturalText !== "string") {
-      return NextResponse.json({ error: "Cần cung cấp nội dung chỉ thị chính sách." }, { status: 400 });
-    }
-
-    const compiledCode = await AIProvider.compileNaturalLanguagePolicy(naturalText);
-    return NextResponse.json({
-      compiledCode,
-      compiledAt: new Date().toISOString(),
-      status: "active",
-    });
-  } catch (error: any) {
-    console.error("API /api/policy error:", error);
-    return NextResponse.json({ error: error.message || "Lỗi biên dịch policy." }, { status: 500 });
-  }
+export function POST(req: NextRequest) {
+  return handleStudioRoute(req, {
+    route: "/api/policy",
+    parse: parsePolicyText,
+    invalidMessage: "Cần chỉ thị chính sách từ 3 đến 300 ký tự.",
+    failureMessage: "Lỗi biên dịch policy.",
+    forwardBody: (naturalText) => ({ naturalText }),
+    run: async (naturalText, options) => {
+      const { compiledCode, ast, engine } = await AIProvider.compileNaturalLanguagePolicy(naturalText, options);
+      return { compiledCode, ast, engine, compiledAt: new Date().toISOString(), status: "active" };
+    },
+  });
 }

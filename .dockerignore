@@ -9,3 +9,4 @@
 !next.config.js
 !tailwind.config.ts
 !postcss.config.js
+!deploy/scripts/bedrock-smoke.mjs

@@ -11,6 +11,20 @@ export interface TransactionPayload {
   category?: string;
 }
 
+/** Which engine produced an AI result. Shown to the analyst; never contains secrets. */
+export interface AIEngineInfo {
+  provider: "bedrock" | "heuristic";
+  modelId?: string;
+  latencyMs?: number;
+  cached?: boolean;
+  /** Why the heuristic answered instead of Bedrock (see FallbackReason). */
+  fallbackReason?: string;
+  /** Level the model recommended independently, when it differs from the policy level. */
+  recommendedLevel?: InterventionLevel;
+  /** Set by the Vercel front when the result came from the EC2 AI host. */
+  via?: "ec2";
+}
+
 export interface CoercionEvaluation {
   score: number; // 0 - 100
   level: InterventionLevel;
@@ -20,6 +34,7 @@ export interface CoercionEvaluation {
   frictionSeconds: number;
   reasoningSteps: string[];
   traceId: string;
+  engine?: AIEngineInfo;
 }
 
 export interface SocraticOption {

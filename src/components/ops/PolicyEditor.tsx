@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import type { AIEngineInfo } from "@/types";
+import { engineLabel } from "@/lib/ai/engine-label";
 
 interface PolicyEditorProps {
   initialPolicyCode: string;
@@ -14,6 +16,7 @@ export const PolicyEditor: React.FC<PolicyEditorProps> = ({
   );
   const [compiledCode, setCompiledCode] = useState(initialPolicyCode);
   const [isCompiling, setIsCompiling] = useState(false);
+  const [engine, setEngine] = useState<AIEngineInfo | undefined>();
 
   const handleApply = async () => {
     setIsCompiling(true);
@@ -26,6 +29,7 @@ export const PolicyEditor: React.FC<PolicyEditorProps> = ({
       const data = await res.json();
       if (data.compiledCode) {
         setCompiledCode(data.compiledCode);
+        setEngine(data.engine);
         onPolicyApplied(data.compiledCode);
       }
     } catch (err) {
@@ -70,6 +74,7 @@ export const PolicyEditor: React.FC<PolicyEditorProps> = ({
       <div className="bg-obsidian-900 border border-obsidian-800 rounded-lg p-2.5 font-mono text-[11px] text-emerald-400 overflow-x-auto whitespace-pre-wrap leading-relaxed">
         {compiledCode}
       </div>
+      {engine && <p className="mt-1.5 text-[11px] text-slate-400">Biên dịch bởi: {engineLabel(engine)}</p>}
     </div>
   );
 };

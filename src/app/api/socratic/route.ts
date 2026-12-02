@@ -1,21 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { AIProvider } from "@/lib/ai";
-import { CoercionEvaluation, TransactionPayload } from "@/types";
+import { handleStudioRoute } from "@/lib/ai/hybrid-route";
+import { parseTransactionPayload } from "@/lib/ai/schemas";
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const payload = body.payload as TransactionPayload;
-    const evaluation = body.evaluation as CoercionEvaluation;
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+export const preferredRegion = "iad1";
 
-    if (!payload || !evaluation) {
-      return NextResponse.json({ error: "Thiếu thông tin payload hoặc evaluation." }, { status: 400 });
-    }
-
-    const inquiry = await AIProvider.generateSocraticInquiry(payload, evaluation);
-    return NextResponse.json({ inquiry });
-  } catch (error: any) {
-    console.error("API /api/socratic error:", error);
-    return NextResponse.json({ error: error.message || "Lỗi tạo câu hỏi Socratic." }, { status: 500 });
-  }
+export function POST(req: NextRequest) {
+  return handleStudioRoute(req, {
+    route: "/api/socratic",
+    // The intervention level is recomputed on the server; a client-supplied evaluation is ignored.
+    parse: (body) => parseTransactionPayload((body as { payload?: unknown } | null)?.payload),
+    invalidMessage: "Thiếu hoặc sai thông tin giao dịch.",
+    failureMessage: "Lỗi tạo câu hỏi Socratic.",
+    forwardBody: (payload) => ({ payload }),
+    run: async (payload, options) => ({ ...(await AIProvider.generateSocraticInquiry(payload, options)) }),
+  });
 }

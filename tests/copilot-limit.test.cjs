@@ -21,7 +21,8 @@ test("kho đếm chung phân biệt cho phép, hết lượt và lỗi kho", asy
     assert.equal(cmd, "EVAL");
     assert.equal(keys, 2);
     assert.notEqual(client, total);
-    assert.deepEqual([perClient, totalLimit], [12, 60]);
+    // A request without the internal secret is a public client: 5 per IP, 60 shared total.
+    assert.deepEqual([perClient, totalLimit], [5, 60]);
     return Response.json({result:1});
   });
   assert.equal((await checkCopilotLimit(headers)).allowed, true);

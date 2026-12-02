@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { getCaseSnapshot } from "@/lib/risk-ops/cases";
 import type { InvestigationAnswer } from "@/types/risk-ops";
+import { modelLabel } from "@/lib/ai/engine-label";
 
 type Snapshot = ReturnType<typeof getCaseSnapshot>;
 const prompts = ["Điều gì ủng hộ giả thuyết thu hộ?", "Những ví nào cùng chuyển về một đích?", "Đã có ai trình báo?"];
@@ -11,7 +12,7 @@ function answerStatus(answer: InvestigationAnswer) {
   if (answer.mode === "openrouter") {
     return "OpenRouter · " + (answer.model || "Chưa có tên model phục vụ trong phản hồi.");
   }
-  if (answer.mode === "bedrock") return "AWS Bedrock";
+  if (answer.mode === "bedrock") return "AWS Bedrock · " + modelLabel(answer.model);
   if (answer.mode === "openai") return "OpenAI";
   if (answer.reason !== "unavailable") return "Dự phòng · Tra cứu tại chỗ từ dữ liệu mô phỏng.";
   const requested = answer.requestedModel ? `OpenRouter (${answer.requestedModel}) · ` : "";

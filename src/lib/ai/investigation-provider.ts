@@ -1,5 +1,18 @@
 import { BedrockAIProvider } from "./bedrock-client.ts";
+import { BedrockCallError, type FallbackReason } from "./bedrock-runtime.ts";
 import { ProviderStatusError, type InvestigationProvider } from "../risk-ops/investigate.ts";
+
+// Application-authored messages only; raw SDK errors never reach the UI.
+const BEDROCK_MESSAGES: Partial<Record<FallbackReason, string>> = {
+  timeout: "Bedrock chưa phản hồi trong 12 giây.",
+  auth: "Máy chủ chưa xác thực được với Bedrock qua IAM role.",
+  circuit_open: "Bedrock đang tạm ngắt sau lỗi xác thực, sẽ thử lại sau 1 phút.",
+  throttled: "Bedrock đang giới hạn tần suất gọi.",
+  budget: "Đã dùng hết ngân sách token Bedrock trong giờ hoặc trong ngày.",
+  busy: "Bedrock đang xử lý nhiều yêu cầu.",
+  invalid_output: "Model trả về lựa chọn bằng chứng ngoài phạm vi cho phép.",
+  error: "Bedrock chưa trả về lựa chọn bằng chứng hoàn chỉnh.",
+};
 
 const instructions = [
   "Bạn hỗ trợ điều tra hồ sơ giao dịch mô phỏng. Đọc câu hỏi tiếng Việt và các nhận định được cung cấp.",
@@ -75,9 +88,14 @@ export function investigationProvider(): InvestigationProvider | undefined {
     if (!bedrock.isAvailable()) return undefined;
     return {
       name: "bedrock",
-      select: (question, facts) => bedrock.selectInvestigationEvidence(
-        instructions, JSON.stringify({ question, facts }), AbortSignal.timeout(12_000),
-      ),
+      async select(question, facts) {
+        try {
+          return await bedrock.selectInvestigationEvidence(instructions, question, facts);
+        } catch (error) {
+          const reason = error instanceof BedrockCallError ? error.reason : "error";
+          throw new ProviderStatusError(BEDROCK_MESSAGES[reason] ?? BEDROCK_MESSAGES.error);
+        }
+      },
     };
   }
   if (choice !== "openai" || !process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) return undefined;

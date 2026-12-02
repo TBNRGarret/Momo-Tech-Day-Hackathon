@@ -1,6 +1,6 @@
-import { CoercionEvaluation, SocraticInquiry, TransactionPayload } from "@/types";
-import { IAIProvider } from "./types";
-import { PRESET_SCENARIOS } from "@/data/presets";
+import type { CoercionEvaluation, SocraticInquiry, TransactionPayload } from "../../types/index.ts";
+import type { IAIProvider } from "./types.ts";
+import { PRESET_SCENARIOS } from "../../data/presets.ts";
 
 export class HeuristicFallbackProvider implements IAIProvider {
   name = "Adaptive Cognitive Engine (Offline/Zero-Crash Fallback)";

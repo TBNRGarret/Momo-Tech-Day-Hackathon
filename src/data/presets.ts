@@ -1,4 +1,4 @@
-import { ScenarioPreset } from "@/types";
+import type { ScenarioPreset } from "@/types";
 
 export const PRESET_SCENARIOS: Record<string, ScenarioPreset> = {
   police: {

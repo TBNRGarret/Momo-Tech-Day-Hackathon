@@ -1,4 +1,4 @@
-import { CoercionEvaluation, SocraticInquiry, TransactionPayload } from "@/types";
+import type { CoercionEvaluation, SocraticInquiry, TransactionPayload } from "../../types/index.ts";
 
 export interface IAIProvider {
   name: string;

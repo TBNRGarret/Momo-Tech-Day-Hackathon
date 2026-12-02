@@ -1,3 +1,29 @@
+{
+	# No admin API: config changes go through a container restart.
+	admin off
+}
+
 {$DEMO_DOMAIN} {
-    reverse_proxy app:3000
+	encode zstd gzip
+
+	# API bodies are small JSON documents.
+	request_body {
+		max_size 64KB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	reverse_proxy 127.0.0.1:3000
+
+	log {
+		output stdout
+		format json
+	}
 }

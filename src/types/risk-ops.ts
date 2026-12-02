@@ -77,6 +77,8 @@ export interface InvestigationAnswer {
   model?: string;
   fallbackDetail?: string;
   reason?: "local" | "unavailable";
+  /** Set by the Vercel front when the answer came from the EC2 AI host. */
+  via?: "ec2";
   findings: InvestigationFinding[];
   limitation: string;
 }

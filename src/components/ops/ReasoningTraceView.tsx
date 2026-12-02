@@ -1,5 +1,6 @@
 import React from "react";
 import { CoercionEvaluation } from "@/types";
+import { engineLabel } from "@/lib/ai/engine-label";
 
 interface ReasoningTraceViewProps {
   evaluation: CoercionEvaluation;
@@ -16,6 +17,10 @@ export const ReasoningTraceView: React.FC<ReasoningTraceViewProps> = ({ evaluati
           {evaluation.traceId}
         </span>
       </div>
+
+      <p className="px-4 pt-3 text-[11px] text-slate-400" data-testid="engine-label">
+        Nguồn phân tích: <span className="text-slate-200">{engineLabel(evaluation.engine)}</span>
+      </p>
 
       <div className="p-4 space-y-3">
         {evaluation.reasoningSteps.map((step, idx) => (

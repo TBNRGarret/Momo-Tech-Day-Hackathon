@@ -6,12 +6,19 @@ const baseURL = process.env.DEMO_BASE_URL || "http://127.0.0.1:3211";
 let browser, context, page;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
+// Remote runs (Vercel cold start + Bedrock) may need a longer wait; the gap keeps
+// a full run within the strict per-IP limits of the public EC2 backup URL.
+const timeoutMs = Number(process.env.DEMO_TIMEOUT_MS) || 8000;
+const gapMs = Number(process.env.DEMO_TEST_GAP_MS) || 0;
 beforeEach(async () => {
   context = await browser.newContext({ baseURL, locale: "vi-VN" });
   page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(timeoutMs);
 });
-afterEach(async () => { await context?.close(); });
+afterEach(async () => {
+  await context?.close();
+  if (gapMs) await new Promise(resolve => setTimeout(resolve, gapMs));
+});
 
 const button = name => page.getByRole("button", { name, exact: true });
 const link = name => page.getByRole("link", { name, exact: true });
@@ -344,7 +351,8 @@ test("Studio biên dịch chỉ thị tiếng Việt trong khi lệnh đang hoã
   await page.getByPlaceholder("Nhập quy tắc chính sách mới bằng tiếng Việt...").fill("Kiểm tra nạp tiền làm nhiệm vụ");
   page.once("dialog", dialog => dialog.accept());
   await button("Áp dụng Policy").click();
-  await page.getByText(/COMPILED: rule_task_fraud/).waitFor();
+  // The local heuristic names this rule_task_fraud; Bedrock may choose another rule_ name.
+  await page.getByText(/COMPILED: rule_[a-z0-9_]+ = /).waitFor({timeout: 15000});
   assert.equal(await button("Chuyển tiền đang tạm hoãn").isDisabled(), true);
 });
 

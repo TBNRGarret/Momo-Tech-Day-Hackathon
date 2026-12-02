@@ -38,6 +38,7 @@ function ScenarioStudio({ currentPreset, onSelect }: { currentPreset: ScenarioPr
   const [order, setOrder] = useState<Order | null>(null);
   const [now, setNow] = useState(0);
   const [answered, setAnswered] = useState<SocraticInquiry | null>(null);
+  const answeredRef = React.useRef(false);
   const storageKey = "studio-order-v1:" + currentPreset.id;
 
   useEffect(() => {
@@ -58,10 +59,9 @@ function ScenarioStudio({ currentPreset, onSelect }: { currentPreset: ScenarioPr
         const response = await post("/api/socratic", { payload: currentPreset.payload, evaluation: live });
         if (response.ok) {
           const { inquiry: question } = await response.json();
-          if (question && !controller.signal.aborted) {
-            // Preserve a response to a question already displayed and answered.
-            setInquiry(previous => JSON.stringify(question.options) === JSON.stringify(previous?.options) ? previous : question);
-          }
+          // The server keeps the answer options fixed and may reword the question.
+          // Swap the wording in only while the sender has not answered yet.
+          if (question && !controller.signal.aborted && !answeredRef.current) setInquiry(question);
         }
       }
     }
@@ -113,6 +113,7 @@ function ScenarioStudio({ currentPreset, onSelect }: { currentPreset: ScenarioPr
 
   function selectAnswer(option: SocraticOption) {
     if (order?.phase !== "ready") return;
+    answeredRef.current = true;
     if (option.isCoercedAnswer) beginHold("Người gửi đã chọn: " + option.label);
     else setAnswered(inquiry);
   }
