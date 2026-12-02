@@ -308,7 +308,7 @@ test("Studio áp dụng mức 3 từ dịch vụ và giữ lệnh khi mở Bench
     const response = await route.fetch();
     const assessment = await response.json();
     await route.fulfill({json:{...assessment, level:3}});
-  });
+  }, {times:1});
   await page.goto("/");
   const held = button("Chuyển tiền đang tạm hoãn");
   await held.waitFor();
