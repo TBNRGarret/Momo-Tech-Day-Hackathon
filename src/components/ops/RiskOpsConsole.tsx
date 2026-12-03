@@ -10,44 +10,23 @@ interface RiskOpsConsoleProps {
   onPolicyApplied: (code: string) => void;
 }
 
+/** Analyst view of the Studio transfer. Same light surface as the /risk-ops workspace. */
 export const RiskOpsConsole: React.FC<RiskOpsConsoleProps> = ({
   evaluation,
   initialPolicyCode,
   onPolicyApplied,
 }) => {
   return (
-    <div className="bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-2xl text-slate-100 flex flex-col">
-      {/* Console Header */}
-      <div className="bg-obsidian-950 border-b border-obsidian-800 px-5 py-3.5 flex items-center justify-between select-none">
-        <div className="flex items-center gap-3">
-          <div className="font-semibold text-sm tracking-tight text-white flex items-center gap-2">
-            <svg className="w-4 h-4 text-momo-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            Phân tích giao dịch
-          </div>
-          
-        </div>
-
-        {/* Pulsing Live Badge */}
-        <div className="flex items-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-full">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Dữ liệu mô phỏng</span>
-        </div>
-      </div>
-
-      {/* Console Body */}
-      <div className="p-5 flex flex-col gap-4">
-        {/* Real-time Telemetry Grid */}
+    <section aria-labelledby="studio-analysis" className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <h2 id="studio-analysis" className="text-lg font-bold tracking-tight text-slate-900">Phân tích giao dịch</h2>
+        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-slate-600">Dữ liệu mô phỏng</span>
+      </header>
+      <div className="divide-y divide-slate-100">
         <TelemetryGrid evaluation={evaluation} />
-
-        {/* Explainable AI Reasoning Trace */}
         <ReasoningTraceView evaluation={evaluation} />
-
-        {/* Natural Language Policy Tuning Co-pilot */}
         <PolicyEditor initialPolicyCode={initialPolicyCode} onPolicyApplied={onPolicyApplied} />
       </div>
-    </div>
+    </section>
   );
 };
-

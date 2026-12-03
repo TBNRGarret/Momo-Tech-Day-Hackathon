@@ -8,32 +8,22 @@ interface ReasoningTraceViewProps {
 
 export const ReasoningTraceView: React.FC<ReasoningTraceViewProps> = ({ evaluation }) => {
   return (
-    <div className="bg-obsidian-850 border border-obsidian-800 rounded-xl overflow-hidden">
-      <div className="px-4 py-2.5 bg-black/20 border-b border-obsidian-800 flex items-center justify-between">
-        <h4 className="text-xs font-semibold text-slate-200">
-          Lập luận thời gian thực của AI (Explainable Trace)
-        </h4>
-        <span className="text-[11px] font-mono text-slate-400 bg-obsidian-900 px-2 py-0.5 rounded border border-obsidian-800">
-          {evaluation.traceId}
-        </span>
+    <div className="px-5 py-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-sm font-semibold text-slate-900">Lập luận của trợ lý AI</h3>
+        <span className="font-mono text-[11px] text-slate-500">{evaluation.traceId}</span>
       </div>
-
-      <p className="px-4 pt-3 text-[11px] text-slate-400" data-testid="engine-label">
-        Nguồn phân tích: <span className="text-slate-200">{engineLabel(evaluation.engine)}</span>
+      <p className="mt-1 text-xs text-slate-600" data-testid="engine-label">
+        Nguồn phân tích: <span className="font-medium text-slate-900">{engineLabel(evaluation.engine)}</span>
       </p>
-
-      <div className="p-4 space-y-3">
+      <ol className="mt-3 space-y-2.5">
         {evaluation.reasoningSteps.map((step, idx) => (
-          <div key={idx} className="flex items-start gap-3">
-            <span className="w-5 h-5 rounded-full bg-obsidian-800 text-amber-400 font-mono text-[11px] flex items-center justify-center shrink-0 mt-0.5 font-bold border border-obsidian-700">
-              {idx + 1}
-            </span>
-            <div className="text-xs text-slate-300 leading-relaxed font-sans">
-              {step}
-            </div>
-          </div>
+          <li key={idx} className="flex gap-3 text-sm leading-relaxed text-slate-700">
+            <span aria-hidden className="w-4 shrink-0 text-right font-semibold tabular-nums text-slate-400">{idx + 1}</span>
+            <span>{step}</span>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   );
 };

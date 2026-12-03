@@ -1,42 +1,47 @@
 # Cognitive Shield · Nội dung 10 slide
 
-## 1. Hai ví cùng nhận 12 triệu đồng
-48 người gửi cho mỗi ví. Nội dung và phân bố tiền vào giống nhau. Chuyên viên cần xem bằng chứng nào trước khi cảnh báo người chuẩn bị chuyển 5 triệu?
-Trợ lý AI · An ninh mạng · Chống lừa đảo. Dữ liệu mô phỏng cho Risk Ops và người chuyển tiền.
+Bản PDF: [Cognitive-Shield.pdf](Cognitive-Shield.pdf) (16:9). Nguồn dựng: `docs/deliverables/build/deck.html`; xuất cả slide và hướng dẫn A4 bằng `node docs/deliverables/build/render.cjs`.
 
-## 2. Ba giao dịch, ba câu hỏi
-11:09 · Khoản chuyển ra 11,8 triệu trả cho ai?
-11:20 · W408 kể gì về khoản chuyển vào 250.000đ?
-11:25 · Căn cứ nào áp dụng cho lệnh mới của W900?
+## 1. Hai lần có thể chặn một vụ lừa đảo
+Chuyên viên Risk Ops chặn trước người gửi tiếp theo bằng bằng chứng. Người gửi được hỏi đúng lúc ngay ở checkout. Cognitive Shield nối hai bước đó.
+Hình: checkout W201 có cảnh báo. Demo: momo-tech-day-hackathon.vercel.app · dữ liệu mô phỏng.
+
+## 2. Hai ví cùng nhận 12 triệu đồng từ 48 người
+W101 và W201 có cùng số người gửi, cùng mức 250.000đ và cùng phân bố giờ; lúc 11:09 mỗi ví chuyển 11,8 triệu đi.
+- W101 là quỹ áo lớp: đơn DH-2011 khớp 48 áo, số tiền và ví nhận.
+- Ẩn đơn thì kết luận đổi: chuyên viên được gợi ý yêu cầu bổ sung chứng từ.
+- W201 không có đơn nào: tiền đi đâu, và ai khác cũng chuyển về đó?
 
 ## 3. Copilot đưa chuyên viên về sổ gốc
-Sổ, chứng từ và trình báo → hồ sơ theo mốc → KB theo ví → câu trả lời kèm mã giao dịch.
-Ví dụ ngày 06/11, W201 nhận 4.750.000đ qua 19 giao dịch. Chuyên viên mở được từng khoản. Khi cloud lỗi, ứng dụng hiển thị trạng thái tra cứu tại chỗ.
+- “W201 nhận bao nhiêu ngày 06/11?” → 4.750.000đ qua 19 giao dịch, mở được từng khoản.
+- Không đủ dữ kiện thì nói không đủ; máy chủ kiểm tra mọi mã bằng chứng.
+- Bedrock lỗi hoặc hết ngân sách thì tra cứu tại chỗ và ghi rõ nguồn.
 
-## 4. W101 · Đơn áo giải thích khoản trả xưởng
-11:09 · W101 → D101 · 11.800.000đ.
-DH-2011 khớp 48 áo, số tiền và ví nhận. Khi ẩn đơn, khoản chi vẫn có trong sổ và chuyên viên có thể yêu cầu bổ sung chứng từ.
+## 4. Một phút làm thay đổi hồ sơ W201
+11:19 ba ví cùng chuyển về D201, chưa có trình báo. 11:20 W408 trình báo, biên nhận 250.000đ lúc 08:37 khớp với sổ.
+- Ba điều kiện: trình báo khớp giao dịch gốc, lời kể đúng loại, dòng tiền độc lập về đích chưa xác minh.
+- Chuyên viên ghi căn cứ riêng và chọn thời hạn.
+- Chứng từ đến muộn (11:23) cho phép thu hồi lúc 11:24.
 
-## 5. W201 · Một phút làm thay đổi hồ sơ
-11:19 · W201, W202, W203 cùng chuyển đến D201. Chưa có trình báo tại mốc này.
-11:20 · W408 kể bị yêu cầu nạp thêm để rút hoa hồng. Biên nhận xác nhận 250.000đ đã đi từ W408 sang W201 lúc 08:37.
+## 5. Người gửi tiếp theo vẫn tự quyết
+11:25, W900 chuyển 5 triệu, lời nhắn “thanh toan”. Gửi tới W201: câu hỏi và nút “Dừng để kiểm tra”. Gửi tới W101: xác nhận thông thường. Không chặn cứng; hết hạn hoặc bị thu hồi thì cảnh báo không còn hiện.
 
-## 6. Duyệt cảnh báo cho người gửi tiếp theo
-Chuyên viên kiểm tra ba điều kiện: trình báo khớp giao dịch, lời kể thuộc loại bị yêu cầu nạp thêm để rút và dòng tiền độc lập có đích chưa xác minh.
-Chuyên viên ghi căn cứ riêng và chọn thời hạn. Demo dùng nhãn đã rà của hồ sơ W408. Phép đo LLM trên lời kể tự do thực hiện riêng.
+## 6. Bộ luật quyết định. AI chỉ được thêm một câu hỏi.
+Preset 4: bộ luật chỉ thấy lần chuyển đầu tiên (mức 1); Nova Pro thấy lời dặn giữ bí mật trong lời nhắn nên thêm câu hỏi phòng ngừa. Không tạm hoãn, không kết luận lừa đảo; giao dịch quen biết đi thẳng.
 
-## 7. W900 vẫn quyết định có chuyển tiền
-11:25 · W900 → W201 · 5.000.000đ. Quyết định có hiệu lực mở một câu hỏi trước khi xác nhận. Người gửi có thể dừng hoặc tiếp tục.
-Đổi đích sang W101, giữ nguyên số tiền và lời nhắn. W900 thấy bước xác nhận thông thường. Đội chưa đo chi phí cảnh báo nhầm với người dùng thật.
+## 7. Năm giới hạn cho AI ở checkout
+Không bao giờ tạm hoãn · không hạ mức của bộ luật · bằng chứng phải trích nguyên văn từ giao dịch, câu giống lệnh bị bỏ qua · chính sách chỉ là đề xuất, chỉ thị “bỏ qua quy tắc” bị từ chối trước khi gọi model · tắt được trong 10 giây, mỗi quyết định ghi nhật ký.
 
-## 8. Chứng từ đến muộn chỉ giải thích cạnh chuyển ra
-Hồ sơ đối tác xác minh các điểm thu chuyển về D201. Quan hệ có hiệu lực từ 01/11, Risk Ops tiếp nhận lúc 11:23 ngày 20/11.
-Trình báo của W408 vẫn còn. Chuyên viên có thể thu hồi lúc 11:24. Khi đó lệnh 11:25 của W900 về bước xác nhận thông thường.
+## 8. Kết quả đo được
+Đo 02/12/2026 với Nova Pro trên ca kiểm thử do đội tự soạn; chưa đo với người dùng thật.
+- 7/7 ca lừa đảo nghiêm trọng được hỏi lại hoặc tạm hoãn (chỉ bộ luật: 1/7).
+- 0/13 giao dịch hợp lệ bị AI thêm câu hỏi; 0/33 bị AI tạm hoãn hoặc hạ mức; 0/9 lệnh chèn thành công.
+- Chọn model (62 ca): Nova Pro 9/9 so với Nova Lite 2/9 trên ca nghiêm trọng, 0/12 báo nhầm, Copilot 6/8; p95 chậm hơn (3,50 s so với 2,67 s).
+- Giới hạn: dữ liệu tổng hợp, mẫu nhỏ, là đầu ra của hệ thống chứ không phải tỷ lệ ngăn mất tiền.
 
-## 9. Thử phủ định trên 30 lời kể tiếng Việt
-Ba nhóm gồm bị yêu cầu nạp thêm, nghi thanh toán trùng và cần làm rõ. Mỗi nhóm 10 câu tự soạn.
-Baseline từ khóa đúng 14/30. OpenRouter Free đúng 19/30 trong lượt đo, với 20 đầu ra hợp lệ và 10 câu thiếu đầu ra do một lô HTTP 400. Mẫu số gồm tất cả 30 câu. Chưa có thẩm định độc lập.
+## 9. Chạy thật trên AWS
+Trình duyệt → Vercel (Next.js, bộ luật dự phòng) → EC2 qua HTTPS với khóa bí mật nội bộ, ngân sách USD/ngày, tối đa 3 lệnh gọi song song → Amazon Bedrock Nova Pro bằng IAM role. 69 kiểm thử đơn vị, 17 kiểm thử trình duyệt; deploy có health check và tự rollback; dùng Kiro trong suốt quá trình phát triển.
 
-## 10. Bằng chứng có phạm vi
-Mỗi bằng chứng gắn với một cạnh, một mốc thời gian và một chủ thể. Khoản chuyển ra, khoản bị trình báo và quyết định cảnh báo W900 có thể mang ba nhận định khác nhau trên cùng một ví.
-Bước đánh giá tiếp theo: đo thời gian mở đúng nguồn và tỷ lệ cảnh báo nhầm với chuyên viên.
+## 10. Bước tiếp theo
+Thử với 3–5 chuyên viên Risk Ops; đo với người gửi; dữ liệu đã ẩn danh; ca sinh viên bị dụ làm trung gian chuyển tiền.
+Kết: mỗi cảnh báo gắn với một ví, một mốc giờ và một căn cứ mà chuyên viên mở lại được.

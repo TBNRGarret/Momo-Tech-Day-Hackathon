@@ -31,7 +31,7 @@ export const PRESET_SCENARIOS: Record<string, ScenarioPreset> = {
       traceId: "TR-20261125-9841",
     },
     defaultSocratic: {
-      heading: "Xác minh an toàn nhận thức (AI Shield)",
+      heading: "Kiểm tra trước khi chuyển tiền",
       description: "Hệ thống nhận thấy giao dịch có dấu hiệu bị hối thúc tâm lý bởi bên thứ ba mạo danh cơ quan công quyền.",
       question: "Cơ quan pháp luật Việt Nam không bao giờ yêu cầu chuyển tiền vào tài khoản cá nhân để thanh tra. Có phải bạn đang nhận cuộc gọi từ số lạ yêu cầu chuyển khoản gấp không?",
       options: [

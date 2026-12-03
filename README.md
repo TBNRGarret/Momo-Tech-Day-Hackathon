@@ -6,17 +6,24 @@
 
 ## 1. Trải nghiệm sản phẩm
 
-Mở `/risk-ops` để so sánh hai hồ sơ, thay đổi mốc giờ và hỏi Copilot. Mở `/` để thử cảnh báo trước khi chuyển tiền bằng một trong bốn preset (preset 4 cần Bedrock và cờ leo thang AI để hiện câu hỏi phòng ngừa; không có hai điều kiện này thì giữ mức nhắc nhẹ của bộ luật). Ở CASE-02, chọn 11:20, mở căn cứ của trình báo rồi bấm **Phê duyệt cảnh báo W201**. Mở lệnh 11:25 ở `/checkout` và đổi người nhận giữa W201 và W101. Chỉ W201 đã được phê duyệt mới hiện câu hỏi về nạp thêm tiền. Chọn **Dừng để kiểm tra** rồi quay về Risk Ops để xem kết quả. Quyết định và lựa chọn của người gửi được lưu trong phiên trình duyệt trên cùng địa chỉ demo. **Đặt lại phiên mô phỏng** để diễn lại. Ba preset tại `/` vẫn chạy độc lập.
+Mở `/risk-ops` để so sánh hai hồ sơ, thay đổi mốc giờ và hỏi Copilot. Mở `/` để thử cảnh báo trước khi chuyển tiền bằng một trong bốn preset (preset 4 cần Bedrock và cờ leo thang AI để hiện câu hỏi phòng ngừa; không có hai điều kiện này thì giữ mức nhắc nhẹ của bộ luật). Ở CASE-02, chọn 11:20, mở căn cứ của trình báo rồi bấm **Phê duyệt cảnh báo W201**. Mở lệnh 11:25 ở `/checkout` và đổi người nhận giữa W201 và W101. Chỉ W201 đã được phê duyệt mới hiện câu hỏi về nạp thêm tiền. Chọn **Dừng để kiểm tra** rồi quay về Risk Ops để xem kết quả. Quyết định và lựa chọn của người gửi được lưu trong phiên trình duyệt trên cùng địa chỉ demo. **Đặt lại phiên mô phỏng** để diễn lại. Bốn preset tại `/` vẫn chạy độc lập. Không cần tài khoản hay đăng nhập.
 
 ## 2. Công nghệ sử dụng & Lõi AI
 
 - **Frontend:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide Icons.
-- **Backend / API:** Next.js Route Handlers (`/api/investigate`, `/api/evaluate`, `/api/socratic`, `/api/policy`, `/api/benchmark`).
-- **AI Core Backbone:** Sẵn sàng kết nối trực tiếp với **AWS Bedrock Runtime SDK** (`@aws-sdk/client-bedrock-runtime`) với các model hàng đầu:
-  - `anthropic.claude-3-5-haiku-20241022-v1:0`
-  - `anthropic.claude-3-5-sonnet-20241022-v2:0`
-  - `amazon.nova-micro-v1:0`
-- **Dự phòng cục bộ** · Copilot có thể tra dữ liệu mô phỏng khi chưa có quyền gọi dịch vụ AI.
+- **Backend / API:** Next.js Route Handlers (`/api/investigate`, `/api/evaluate`, `/api/socratic`, `/api/policy`, `/api/health`).
+- **AI trong sản phẩm:** Amazon Bedrock (Converse API, `@aws-sdk/client-bedrock-runtime`) với **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`), chạy trên EC2 bằng IAM role. Model được chọn qua benchmark trong [evaluation/MODEL_SELECTION.md](evaluation/MODEL_SELECTION.md).
+- **Hạ tầng:** Vercel (giao diện và API phía trước), AWS EC2 t3.small với Docker và Caddy (HTTPS), Amazon Bedrock.
+- **Dự phòng cục bộ** · Khi AI không phản hồi, checkout dùng bộ luật cục bộ và Copilot tra dữ liệu mô phỏng tại chỗ.
+
+### Công cụ AI đã dùng
+
+| Công cụ | Dùng để làm gì |
+|---|---|
+| **Kiro** (AWS) | Trợ lý lập trình trong suốt quá trình phát triển: viết và rà mã, viết kiểm thử, triển khai EC2, chạy benchmark model, dựng slide và quay video demo. |
+| **Amazon Bedrock · Amazon Nova Pro** | Lõi AI của sản phẩm: lập luận rủi ro, đề xuất câu hỏi phòng ngừa, viết lại câu hỏi phản tư, biên dịch chỉ thị chính sách, chọn bằng chứng cho Copilot. |
+| Amazon Nova Lite, Micro, Nova 2 Lite | Chỉ dùng để so sánh trong benchmark chọn model. |
+| OpenRouter (model miễn phí) | Phép thử phân loại 30 lời kể tự do (`tests/gold/free-reports/`); không dùng trong bản demo. |
 
 ---
 
@@ -65,8 +72,8 @@ Mở trình duyệt tại: `http://localhost:3000`
 ### 3.4. Triển khai trực tuyến lên Vercel
 1. Đẩy mã nguồn lên GitHub repository.
 2. Đăng nhập Vercel và bấm **Add New Project** -> Chọn repository này.
-3. (Tùy chọn) Điền các biến môi trường `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` vào mục **Environment Variables** trên Vercel.
-4. Bấm **Deploy**. Bạn sẽ nhận được đường link HTTPS công khai trong vòng 60 giây.
+3. Để dùng AI, đặt `AI_UPSTREAM_URL` (địa chỉ EC2) và `AI_UPSTREAM_SECRET` trong **Environment Variables** (Sensitive). Không cần access key AWS; xem [deploy/EC2.md](deploy/EC2.md). Không đặt hai biến này thì bản Vercel chạy bằng bộ luật cục bộ.
+4. Bấm **Deploy**.
 
 ---
 
@@ -81,7 +88,7 @@ npm run build
 npm run start -- --hostname 127.0.0.1 --port 3211
 ```
 
-Ở cửa sổ terminal thứ hai, chạy `npm run test:demo`. Có thể đặt `DEMO_BASE_URL` nếu bản demo chạy ở địa chỉ khác. Các tỷ lệ trong bảng benchmark của Studio là dữ liệu mô phỏng. Việc đo tác động với người dùng thật còn trong kế hoạch.
+Ở cửa sổ terminal thứ hai, chạy `npm run test:demo`. Có thể đặt `DEMO_BASE_URL` nếu bản demo chạy ở địa chỉ khác. Nút **Kết quả đánh giá AI** ở Studio hiện số liệu đo được trên các ca kiểm thử do đội tự soạn (xem `evaluation/`). Việc đo tác động với người dùng thật còn trong kế hoạch.
 
 ## 4. Danh mục tài sản bài nộp (Deliverables Inventory)
 
@@ -90,9 +97,9 @@ npm run start -- --hostname 127.0.0.1 --port 3211
 Nội dung để dựng slide, quay video và hướng dẫn trải nghiệm nằm trong `docs/deliverables/`.
 
 1. **Tài liệu hướng dẫn sử dụng (1 trang A4):**  
-   `docs/deliverables/HUONG-DAN-SU-DUNG-A4.md`
-2. **Nội dung 10 trang để dựng slide:**  
-   `docs/deliverables/SLIDE-DECK-10-TRANG.md`
+   `docs/deliverables/HUONG-DAN-SU-DUNG-A4.pdf` (nội dung: `HUONG-DAN-SU-DUNG-A4.md`)
+2. **Slide 10 trang:**  
+   `docs/deliverables/Cognitive-Shield.pdf` (nội dung: `SLIDE-DECK-10-TRANG.md`, nguồn dựng: `docs/deliverables/build/`)
 3. **Kịch bản quay video 3 phút:**  
    `docs/deliverables/KICH-BAN-VIDEO-3-PHUT.md`
 4. **Tài liệu đặc tả thiết kế hệ thống:**  
@@ -112,6 +119,8 @@ Biểu tượng ví trong checkout lấy từ [trang chủ MoMo](https://www.mom
 - `lucide-react` (ISC)
 - `@aws-sdk/client-bedrock-runtime` (Apache-2.0)
 - `clsx`, `tailwind-merge` (MIT)
+- Phông chữ Inter (SIL Open Font License 1.1), tự lưu trong `public/fonts/inter/`
+- Công cụ phát triển: `typescript` (Apache-2.0), `postcss`, `autoprefixer` (MIT), `playwright-core` (Apache-2.0, kiểm thử trình duyệt, dựng slide và quay video)
 
 ## Phụ lục sơ đồ cho người đọc kỹ thuật
 

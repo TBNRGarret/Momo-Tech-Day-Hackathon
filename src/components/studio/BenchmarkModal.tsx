@@ -1,125 +1,118 @@
-import React from "react";
-import { BENCHMARK_SUMMARY_METRICS as metrics } from "@/data/benchmark-dataset";
+import React, { useEffect, useRef } from "react";
+import { CHECKOUT_RESULTS, MODEL_RESULTS, type ResultRow } from "@/data/evaluation-results";
 
 interface BenchmarkModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+const afterTone: Record<ResultRow["change"], string> = {
+  better: "font-semibold text-emerald-700",
+  worse: "font-semibold text-rose-700",
+  same: "text-slate-900",
+};
+
+function ResultsTable({ caption, beforeLabel, afterLabel, rows }: { caption: string; beforeLabel: string; afterLabel: string; rows: ResultRow[] }) {
+  return (
+    <table className="w-full table-fixed text-left text-sm">
+      <caption className="sr-only">{caption}</caption>
+      <thead className="border-b border-slate-200 text-xs text-slate-600">
+        <tr>
+          <th scope="col" className="py-2 pr-3 font-medium">Chỉ số</th>
+          <th scope="col" className="w-16 py-2 px-2 text-right font-medium sm:w-28 sm:px-3">{beforeLabel}</th>
+          <th scope="col" className="w-[4.5rem] py-2 pl-2 text-right font-medium text-slate-900 sm:w-32 sm:pl-3">{afterLabel}</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-slate-100">
+        {rows.map((row) => (
+          <tr key={row.label}>
+            <th scope="row" className="py-2.5 pr-3 font-normal text-slate-800">
+              {row.label}
+              {row.note && <span className="mt-0.5 block text-xs text-slate-500">{row.note}</span>}
+            </th>
+            <td className="py-2.5 px-2 text-right align-top tabular-nums text-slate-600 sm:px-3">{row.before}</td>
+            <td className={`py-2.5 pl-2 text-right align-top tabular-nums sm:pl-3 ${afterTone[row.change]}`}>{row.after}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Measured evaluation results (team-written test cases). Replaces the earlier mock benchmark. */
 export const BenchmarkModal: React.FC<BenchmarkModalProps> = ({ isOpen, onClose }) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); opener?.focus(); };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-6 shadow-2xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" onClick={onClose}>
+      <div
+        role="dialog" aria-modal="true" aria-labelledby="results-title" aria-describedby="results-scope"
+        onClick={(event) => event.stopPropagation()}
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl bg-white shadow-xl"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
           <div>
-            <h3 className="font-bold text-base text-slate-900">
-              Benchmark · Số liệu mô phỏng (mock)
-            </h3>
-            <p className="text-xs text-slate-500">
-              Các tỷ lệ và độ trễ bên dưới là giá trị đặt sẵn để minh họa 100 kịch bản giả lập.
+            <h2 id="results-title" className="text-lg font-bold tracking-tight text-slate-900">Kết quả đánh giá AI</h2>
+            <p id="results-scope" className="mt-1 max-w-prose text-sm text-slate-600">
+              Đo ngày 02/12/2026 với Amazon Nova Pro trên các ca kiểm thử do đội tự soạn. Chưa đo với người dùng thật.
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <button ref={closeRef} onClick={onClose} aria-label="Đóng cửa sổ" className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+            <svg aria-hidden className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
+        </header>
+
+        <div className="space-y-7 overflow-y-auto px-4 py-5 sm:px-6">
+          <section aria-labelledby="results-checkout">
+            <h3 id="results-checkout" className="text-sm font-semibold text-slate-900">Người gửi thấy gì ở checkout</h3>
+            <p className="mt-1 text-xs text-slate-600">
+              25 ca giao dịch, cùng một lần gọi model cho mỗi ca. AI chỉ được nâng giao dịch mức 0–1 lên câu hỏi phòng ngừa; tạm hoãn vẫn do bộ luật quyết định.
+            </p>
+            <div className="mt-2">
+              <ResultsTable caption="Checkout: chỉ bộ luật so với bộ luật cùng AI có kiểm soát" beforeLabel="Chỉ bộ luật" afterLabel="Bộ luật + AI" rows={CHECKOUT_RESULTS} />
+            </div>
+            <p className="mt-2 text-xs text-slate-600">
+              Ở cả hai cấu hình, 2/13 giao dịch hợp lệ (phí môi giới, nộp phạt giao thông) vẫn bị hỏi lại vì từ khóa của bộ luật.
+            </p>
+          </section>
+
+          <section aria-labelledby="results-model">
+            <h3 id="results-model" className="text-sm font-semibold text-slate-900">Chọn model cho bản demo</h3>
+            <p className="mt-1 text-xs text-slate-600">
+              62 ca giữ riêng, viết trước khi sửa prompt. Các dòng “Model …” là đề xuất của model, chưa phải mức hiển thị ở checkout.
+            </p>
+            <div className="mt-2">
+              <ResultsTable caption="Nova Lite với prompt cũ so với Nova Pro với prompt mới" beforeLabel="Nova Lite (trước)" afterLabel="Nova Pro (đang dùng)" rows={MODEL_RESULTS} />
+            </div>
+          </section>
+
+          <section aria-labelledby="results-limits" className="rounded-xl bg-stone-50 px-4 py-3">
+            <h3 id="results-limits" className="text-sm font-semibold text-slate-900">Giới hạn của số liệu</h3>
+            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-700">
+              <li>Ca kiểm thử là dữ liệu tổng hợp; đội tự viết cả ca và đáp án. Mẫu nhỏ: mỗi ca tương đương 4–14 điểm phần trăm.</li>
+              <li>Đây là đầu ra của hệ thống, không phải tỷ lệ ngăn mất tiền hay tỷ lệ người dùng bỏ qua cảnh báo.</li>
+              <li>Bộ 62 ca sau đó đã góp phần vào thiết kế lớp AI có kiểm soát, nên không còn là bộ kiểm thử chưa dùng.</li>
+              <li>Chi tiết và dữ liệu gốc: <code className="font-mono">evaluation/HYBRID_DECISION_REPORT.md</code>, <code className="font-mono">evaluation/MODEL_SELECTION.md</code>.</li>
+            </ul>
+          </section>
         </div>
 
-        {/* Benchmark Results Table */}
-        <div className="overflow-x-auto mb-4 border border-slate-200 rounded-xl">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <tr>
-                <th className="py-2.5 px-3 font-semibold">Mô hình can thiệp</th>
-                <th className="py-2.5 px-3 font-semibold text-center">Bỏ qua cảnh báo</th>
-                <th className="py-2.5 px-3 font-semibold text-center">Ngăn chặn mất tiền</th>
-                <th className="py-2.5 px-3 font-semibold text-center">Chặn nhầm GD sạch</th>
-                <th className="py-2.5 px-3 font-semibold text-center">Độ trễ trung bình</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {/* Baseline A */}
-              <tr className="hover:bg-slate-50/50">
-                <td className="py-3 px-3">
-                  <div className="font-semibold text-slate-800">{metrics.baselineA.name}</div>
-                  <div className="text-[11px] text-slate-500">Cảnh báo tĩnh phổ biến hiện nay</div>
-                </td>
-                <td className="py-3 px-3 text-center text-rose-600 font-bold tabular-nums">
-                  {metrics.baselineA.warningIgnoredRate}%
-                </td>
-                <td className="py-3 px-3 text-center text-slate-700 tabular-nums">
-                  {metrics.baselineA.scamLossPreventionRate}%
-                </td>
-                <td className="py-3 px-3 text-center text-emerald-600 tabular-nums">
-                  0%
-                </td>
-                <td className="py-3 px-3 text-center text-slate-600 font-mono">
-                  {metrics.baselineA.avgDecisionTimeSec}s
-                </td>
-              </tr>
-
-              {/* Baseline B */}
-              <tr className="hover:bg-slate-50/50">
-                <td className="py-3 px-3">
-                  <div className="font-semibold text-slate-800">{metrics.baselineB.name}</div>
-                  <div className="text-[11px] text-slate-500">Cảnh báo theo ngưỡng & rules cứng</div>
-                </td>
-                <td className="py-3 px-3 text-center text-amber-600 font-bold tabular-nums">
-                  {metrics.baselineB.warningIgnoredRate}%
-                </td>
-                <td className="py-3 px-3 text-center text-slate-700 tabular-nums">
-                  {metrics.baselineB.scamLossPreventionRate}%
-                </td>
-                <td className="py-3 px-3 text-center text-rose-600 font-bold tabular-nums">
-                  {metrics.baselineB.cleanFrictionRate}% (Báo nhầm cao)
-                </td>
-                <td className="py-3 px-3 text-center text-slate-600 font-mono">
-                  {metrics.baselineB.avgDecisionTimeSec}s
-                </td>
-              </tr>
-
-              {/* System C: Cognitive Shield */}
-              <tr className="bg-emerald-50/40 border-l-4 border-l-emerald-500">
-                <td className="py-3 px-3">
-                  <div className="font-bold text-emerald-950 flex items-center gap-1.5">
-                    <span>{metrics.systemC.name}</span>
-                    <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded font-semibold">
-                      Lõi AI
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-emerald-800">Can thiệp phản tư thích ứng theo ngữ cảnh</div>
-                </td>
-                <td className="py-3 px-3 text-center text-emerald-700 font-bold tabular-nums">
-                  {metrics.systemC.warningIgnoredRate}%
-                </td>
-                <td className="py-3 px-3 text-center text-emerald-700 font-bold tabular-nums">
-                  {metrics.systemC.scamLossPreventionRate}%
-                </td>
-                <td className="py-3 px-3 text-center text-emerald-700 font-bold tabular-nums">
-                  {metrics.systemC.cleanFrictionRate}%
-                </td>
-                <td className="py-3 px-3 text-center text-emerald-800 font-mono font-bold">
-                  +{metrics.systemC.avgDecisionTimeSec}s
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex justify-end">
-          <button
-            onClick={onClose}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2 rounded-lg transition-colors"
-          >
-            Đóng cửa sổ Benchmark
-          </button>
-        </div>
+        <footer className="flex justify-end border-t border-slate-100 px-6 py-4">
+          <button onClick={onClose} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Đóng</button>
+        </footer>
       </div>
     </div>
   );

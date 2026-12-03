@@ -64,14 +64,6 @@ export interface SocraticInquiry {
   educationalTip: string;
 }
 
-export interface CompiledPolicy {
-  id: string;
-  naturalText: string;
-  ruleCode: string;
-  compiledAt: string;
-  isActive: boolean;
-}
-
 export interface ScenarioPreset {
   id: string;
   title: string;
@@ -81,31 +73,4 @@ export interface ScenarioPreset {
   defaultEvaluation: CoercionEvaluation;
   defaultSocratic: SocraticInquiry | null;
   defaultCompiledPolicy: string;
-}
-
-export interface BenchmarkMetrics {
-  totalScenarios: number;
-  scamScenariosCount: number;
-  cleanScenariosCount: number;
-  baselineA: {
-    name: string;
-    warningIgnoredRate: number; // %
-    scamLossPreventionRate: number; // %
-    cleanFrictionRate: number; // %
-    avgDecisionTimeSec: number;
-  };
-  baselineB: {
-    name: string;
-    warningIgnoredRate: number; // %
-    scamLossPreventionRate: number; // %
-    cleanFrictionRate: number; // % (False Escalation)
-    avgDecisionTimeSec: number;
-  };
-  systemC: {
-    name: string;
-    warningIgnoredRate: number; // % (Much lower due to active Socratic challenge)
-    scamLossPreventionRate: number; // %
-    cleanFrictionRate: number; // % (Zero on normal transactions)
-    avgDecisionTimeSec: number;
-  };
 }

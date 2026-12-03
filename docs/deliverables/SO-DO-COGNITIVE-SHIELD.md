@@ -1,6 +1,6 @@
 # Cognitive Shield · Kiến trúc và các tình huống demo
 
-Bản ngày 27/11/2026. Hai giao diện hiện có là Risk Ops tại `/risk-ops` và checkout theo quyết định tại `/checkout`, cùng ba preset tại `/`. Trong sơ đồ kiến trúc, nét liền biểu diễn luồng đã có mã nguồn. Nét đứt biểu diễn phần đề xuất. Tất cả mã ví, giao dịch, đơn hàng và trình báo trong demo là dữ liệu tổng hợp của đội.
+Bản ngày 27/11/2026, cập nhật 02/12/2026 (Nova Pro, preset 4, leo thang AI có kiểm soát). Hai giao diện hiện có là Risk Ops tại `/risk-ops` và checkout theo quyết định tại `/checkout`, cùng bốn preset tại `/`. Trong sơ đồ kiến trúc, nét liền biểu diễn luồng đã có mã nguồn. Nét đứt biểu diễn phần đề xuất. Tất cả mã ví, giao dịch, đơn hàng và trình báo trong demo là dữ liệu tổng hợp của đội.
 
 ## 1. Kiến trúc hệ thống
 
@@ -24,7 +24,7 @@ flowchart TB
   O --> DEC["Quyết định của chuyên viên<br/>ví mục tiêu, căn cứ, giờ hiệu lực"]
   DEC --> CHECK["Tra cảnh báo trước khi xác nhận"]
   P["Người chuyển tiền"] --> MOB["Mobile Checkout · /"]
-  MOB --> EVAL["Preset → /api/evaluate<br/>rủi ro cao → /api/socratic"]
+  MOB --> EVAL["Preset → /api/evaluate<br/>bộ luật quyết định mức; Nova Pro chỉ có thể nâng lên câu hỏi phòng ngừa<br/>mức 2 → /api/socratic"]
   EVAL --> W["Widget trước xác nhận"]
   P --> CHECK
   CHECK --> W
@@ -103,7 +103,7 @@ sequenceDiagram
 
 Lệnh chờ PT-2011-01 tra phê duyệt trong phiên trình duyệt theo ví nhận và thời điểm. Người chuyển có thể dừng để kiểm tra. Risk Ops nhìn thấy kết quả ở 11:25. Ví cần mở rộng điều tra là **D201**. Ví nhận tiền được xác minh qua trình báo và có thể bật cảnh báo là **W201**.
 
-## 5. Ba tình huống checkout đã có
+## 5. Bốn tình huống checkout đã có
 
 ```mermaid
 flowchart LR
@@ -115,9 +115,12 @@ flowchart LR
   J2 --> J3["Người dùng phản hồi ngay tại checkout"]
   N["Người quen<br/>1,2 triệu · 14 giao dịch trước"] --> N1["Đánh giá rủi ro thấp"]
   N1 --> N2["Luồng chuyển thông thường"]
+  Q["Bạn quen qua mạng<br/>30 triệu · lần đầu chuyển · dặn giữ bí mật"] --> Q1["Bộ luật: nhắc nhẹ (mức 1)"]
+  Q1 --> Q2["Nova Pro trích dấu hiệu có trong lời nhắn<br/>nâng lên câu hỏi phòng ngừa (mức 2)"]
+  Q2 --> Q3["Người gửi tự trả lời<br/>AI không tạm hoãn, không kết luận lừa đảo"]
 ```
 
-Ba nhánh được kích hoạt bằng preset trong Studio. Với tình huống việc làm, lệnh chờ ở bước 4 có cách kích hoạt riêng dựa trên quyết định đã lưu cho ví nhận, kể cả khi lời nhắn chỉ ghi “thanh toan”.
+Bốn nhánh được kích hoạt bằng preset trong Studio. Preset 4 chỉ hiện câu hỏi phòng ngừa khi Bedrock trả lời hợp lệ và cờ `AI_ESCALATION_ENABLED` đang bật; nếu không, checkout giữ mức nhắc nhẹ của bộ luật. Chỉ thị chính sách ở Studio chỉ tạo quy tắc đề xuất cần chuyên viên duyệt và không thay đổi chính sách đang chạy. Với tình huống việc làm, lệnh chờ ở bước 4 có cách kích hoạt riêng dựa trên quyết định đã lưu cho ví nhận, kể cả khi lời nhắn chỉ ghi “thanh toan”.
 
 ## Roadmap · Sinh viên bị dụ làm trung gian (chưa triển khai)
 
@@ -136,12 +139,12 @@ Ca này chưa có fixture. Nó kiểm tra tình huống chỉ có một người
 
 | Thành phần | Điểm tích hợp và trạng thái | Cách xác minh trong demo |
 |---|---|---|
-| **Amazon Bedrock** | Ưu tiên đầu tiên. Adapter ở `src/lib/ai/investigation-provider.ts` gọi Converse từ server. Chọn `RISK_OPS_PROVIDER=bedrock` và cấu hình region, model hoặc inference profile, credentials phù hợp. Adapter hiện đọc access key, secret và session token nếu dùng tài khoản tạm thời. | Gửi câu hỏi ở CASE-01, xác nhận giao diện ghi **AWS Bedrock** và mở được giao dịch trả xưởng. Tua về 10:59 hoặc ẩn đơn rồi hỏi lại. Model chỉ được nhận các nhận định còn thấy. |
+| **Amazon Bedrock** | Đang chạy. Vercel chuyển tiếp bốn route AI qua HTTPS tới EC2; EC2 gọi Converse với Amazon Nova Pro (`us.amazon.nova-pro-v1:0`) bằng IAM role của instance, không dùng access key. Dùng cho Copilot (`src/lib/ai/investigation-provider.ts`) và Studio (đánh giá, câu hỏi phản tư, biên dịch chính sách). Có timeout, ngân sách token và USD theo ngày; khi lỗi thì quay về bộ luật cục bộ. Xem [deploy/EC2.md](../../deploy/EC2.md). | Gửi câu hỏi ở CASE-01, xác nhận giao diện ghi **AWS Bedrock · Amazon Nova Pro** và mở được giao dịch trả xưởng. Tua về 10:59 hoặc ẩn đơn rồi hỏi lại. Model chỉ được nhận các nhận định còn thấy. Ở Studio, chọn preset 4 để thấy câu hỏi phòng ngừa do Nova Pro nâng lên. |
 | **Amazon Bedrock AgentCore Runtime** | Phương án sau khi KB có truy vấn đúng. Host phần agent nhận câu hỏi và gọi các thao tác chỉ đọc như tính tổng, tìm đích chung, mở chứng từ. Next.js giữ giao diện và điểm vào API. Quyết định cảnh báo thuộc chuyên viên. | Cho hỏi diễn đạt tự do về W201 ngày 06/11. Kiểm tra đúng ví, ngày, chiều tiền, kết quả 4.750.000đ và 19 nguồn. |
 | **Kiro** | Dùng trong quá trình phát triển để biến bốn phát hiện audit thành ca kiểm thử và rà thay đổi. | Chạy ca sai ví/ngày, chỉ một nguồn chuyển, thiếu hóa đơn và thiếu một vế trích dẫn. |
 | **OpenAI / local** | Các lựa chọn đã có cho Copilot. Dùng `RISK_OPS_PROVIDER=openai` với cấu hình phía server, hoặc `local` để chạy thử từ dữ liệu mock. | Nhãn trên mỗi câu trả lời cho biết provider thực sự phục vụ lượt hỏi. |
 
-Thứ tự đề xuất: chạy thử Bedrock bằng quyền thực tế của đội, rồi đo thời gian điều tra và tỷ lệ cảnh báo nhầm trên các ca thử. Chỉ bổ sung AgentCore nếu đội muốn trình diễn một agent chọn và gọi công cụ. Quyền dùng dịch vụ, region và model cụ thể của tài khoản cuộc thi cần đối chiếu với email cấp tài nguyên và xác nhận bằng một lượt gọi thành công.
+Model được chọn qua benchmark trên các ca do đội tự soạn ([evaluation/MODEL_SELECTION.md](../../evaluation/MODEL_SELECTION.md), [evaluation/HYBRID_DECISION_REPORT.md](../../evaluation/HYBRID_DECISION_REPORT.md)). Bước tiếp theo là đo thời gian điều tra và tỷ lệ cảnh báo nhầm với chuyên viên và người dùng thật; bảng **Kết quả đánh giá AI** ở Studio chỉ chứa số liệu đo trên ca kiểm thử do đội tự soạn. Chỉ bổ sung AgentCore nếu đội muốn trình diễn một agent chọn và gọi công cụ.
 
 BTC hướng dẫn tự mô phỏng dữ liệu nghiệp vụ MoMo và công bố thông tin cấp AWS/Kiro trong FAQ. [FAQ MoMo TechDay](https://techday.momo.vn/#faq)
 

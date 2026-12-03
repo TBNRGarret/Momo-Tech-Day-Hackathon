@@ -325,7 +325,7 @@ test("Studio ca 4 giữ mức nhắc nhẹ của bộ luật khi dịch vụ đ�
   await text("Đã xác nhận giao dịch mô phỏng.").waitFor();
 });
 
-test("Studio áp dụng mức 3 từ dịch vụ và giữ lệnh khi mở Benchmark", async () => {
+test("Studio áp dụng mức 3 từ dịch vụ và giữ lệnh khi mở kết quả đánh giá", async () => {
   await page.route("**/api/evaluate", async route => {
     const response = await route.fetch();
     const assessment = await response.json();
@@ -334,10 +334,10 @@ test("Studio áp dụng mức 3 từ dịch vụ và giữ lệnh khi mở Bench
   await page.goto("/");
   const held = button("Chuyển tiền đang tạm hoãn");
   await held.waitFor();
-  await button("Benchmark · Dữ liệu mock").click();
-  await page.getByRole("heading", {name:"Benchmark · Số liệu mô phỏng (mock)"}).waitFor();
-  await page.getByText(/giá trị đặt sẵn/).waitFor();
-  await button("Đóng cửa sổ Benchmark").click();
+  await button("Kết quả đánh giá AI").click();
+  await page.getByRole("heading", {name:"Kết quả đánh giá AI"}).waitFor();
+  await page.getByText(/Chưa đo với người dùng thật/).waitFor();
+  await button("Đóng").click();
   assert.equal(await held.isDisabled(), true);
   await button("Hủy lệnh mô phỏng").click();
   await page.reload();
@@ -365,7 +365,7 @@ test("Studio biên dịch chỉ thị tiếng Việt trong khi lệnh đang hoã
   await button("Tạm hoãn 15 phút").click();
   await page.getByPlaceholder("Nhập quy tắc chính sách mới bằng tiếng Việt...").fill("Kiểm tra nạp tiền làm nhiệm vụ");
   page.once("dialog", dialog => dialog.accept());
-  await button("Áp dụng Policy").click();
+  await button("Tạo đề xuất").click();
   // The local heuristic names this rule_task_fraud; Bedrock may choose another rule_ name.
   await page.getByText(/COMPILED: rule_[a-z0-9_]+ = /).waitFor({timeout: 15000});
   assert.equal(await button("Chuyển tiền đang tạm hoãn").isDisabled(), true);

@@ -100,7 +100,7 @@ export const CognitiveShieldWidget: React.FC<CognitiveShieldWidgetProps> = ({
           />
         </svg>
         <span className="font-bold text-sm text-slate-900">
-          {isEscalatedToHold ? "Phát hiện nguy cơ lừa đảo khẩn cấp" : inquiry?.heading || "Xác minh an toàn nhận thức (AI Shield)"}
+          {isEscalatedToHold ? "Phát hiện nguy cơ lừa đảo khẩn cấp" : inquiry?.heading || "Kiểm tra trước khi chuyển tiền"}
         </span>
       </div>
 
