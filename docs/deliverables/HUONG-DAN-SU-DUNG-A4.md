@@ -1,5 +1,7 @@
 # Cognitive Shield · Hướng dẫn trải nghiệm
 
+**Đội SwinHCMUT** · Nguyễn Văn Thắng · Vũ Lê Hoàng · Nguyễn Nhật Thành
+
 **MoMo Tech Day 2026** · Trợ lý AI, An ninh mạng, Chống lừa đảo. Bản PDF 1 trang: [HUONG-DAN-SU-DUNG-A4.pdf](HUONG-DAN-SU-DUNG-A4.pdf).
 
 **Link sản phẩm:** https://momo-tech-day-hackathon.vercel.app · Bản dự phòng: https://54-210-18-44.sslip.io

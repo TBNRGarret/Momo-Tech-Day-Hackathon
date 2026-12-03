@@ -2,7 +2,8 @@
 
 > **Đề bài:** Imagine the Future Workspace (Human Centered. AI Powered)  
 > **Ba chủ đề dự thi** · Trợ lý AI, An ninh mạng, Chống lừa đảo  
-> **Người dùng chính** · Chuyên viên Risk Ops và người chuyển tiền
+> **Người dùng chính** · Chuyên viên Risk Ops và người chuyển tiền  
+> **Đội SwinHCMUT** · Nguyễn Văn Thắng · Vũ Lê Hoàng · Nguyễn Nhật Thành
 
 ## 1. Trải nghiệm sản phẩm
 

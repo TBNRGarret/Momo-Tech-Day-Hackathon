@@ -45,3 +45,4 @@ Trình duyệt → Vercel (Next.js, bộ luật dự phòng) → EC2 qua HTTPS v
 ## 10. Bước tiếp theo
 Thử với 3–5 chuyên viên Risk Ops; đo với người gửi; dữ liệu đã ẩn danh; ca sinh viên bị dụ làm trung gian chuyển tiền.
 Kết: mỗi cảnh báo gắn với một ví, một mốc giờ và một căn cứ mà chuyên viên mở lại được.
+Đội SwinHCMUT: Nguyễn Văn Thắng, Vũ Lê Hoàng, Nguyễn Nhật Thành (cũng ghi ở slide 1).
