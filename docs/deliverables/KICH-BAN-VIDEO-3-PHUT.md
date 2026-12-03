@@ -18,7 +18,7 @@ Bản quay không tiếng dài 2:50 (1536 × 864) đi theo đúng các cảnh d�
 
 - Nhập bản quay vào Clipchamp (có sẵn trên Windows) hoặc CapCut, thu lời dẫn theo từng cảnh rồi đặt đúng mốc.
 - Nếu một câu dài hơn hình, làm chậm đoạn hình đó (0,8×) hoặc lặp khung hình cuối; đừng nói nhanh hơn.
-- Xuất MP4 1080p, ghi đè `docs/deliverables/Cognitive-Shield-demo.mp4`.
+- Xuất MP4 1080p, tải lên Google Drive và chia sẻ “Bất kỳ ai có đường liên kết – Người xem”. Video không lưu trong repo.
 
 ## Quay lại khi cần
 
